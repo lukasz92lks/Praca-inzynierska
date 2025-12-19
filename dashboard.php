@@ -1,5 +1,37 @@
 <?php
 require_once __DIR__ . '/includes/auth_check.php';
+require_once __DIR__ . '/config/database.php';
+
+$userId = $_SESSION['user_id'];
+$selectedLang = $_GET['lang'] ?? null;
+
+$stmt = $pdo->prepare("
+    SELECT DISTINCT language
+    FROM folders
+    WHERE user_id = :user_id
+");
+$stmt->execute([':user_id' => $userId]);
+$languages = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+$folders = [];
+
+if ($selectedLang) {
+    $stmt = $pdo->prepare("
+        SELECT id, name, created_at
+        FROM folders
+        WHERE user_id = :user_id
+          AND language = :language
+        ORDER BY created_at DESC
+    ");
+
+    $stmt->execute([
+        ':user_id' => $userId,
+        ':language'=> $selectedLang
+    ]);
+
+    $folders = $stmt->fetchAll();
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -18,9 +50,10 @@ require_once __DIR__ . '/includes/auth_check.php';
     <p>Zostałeś pomyślnie zalogowany.</p>
 
     <div class="dashboard-actions">
-        <a href="flashcards/create.php" class="btn primary">Stwórz fiszki</a>
-        <a href="flashcards/study.php" class="btn secondary">Fiszki</a>
+       <a href="flashcards/create.php" class="btn primary">Stwórz fiszki</a>
+        <a href="flashcards/list.php" class="btn secondary">Fiszki</a>
         <a href="flashcards/match.php" class="btn secondary">Dopasowanie</a>
+
     </div>
 </main>
 

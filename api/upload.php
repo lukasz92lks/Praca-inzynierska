@@ -2,9 +2,31 @@
 
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/tesseract.php';
+require_once __DIR__ . '/../config/database.php';
 
 /* =========================
-   KONFIGURACJA
+   DANE UŻYTKOWNIKA I FORMULARZA
+========================= */
+
+$userId     = $_SESSION['user_id'];
+$folderName = $_POST['folder_name'] ?? 'Nowy zestaw';
+$selectedLang = $_POST['language'] ?? 'eng';
+
+/* =========================
+   MAPOWANIE JĘZYKÓW OCR
+========================= */
+
+$languageMap = [
+    'eng' => 'pol+eng',
+    'deu' => 'pol+deu',
+    'spa' => 'pol+spa',
+    'fra' => 'pol+fra',
+];
+
+$lang = $languageMap[$selectedLang] ?? 'pol+eng';
+
+/* =========================
+   KONFIGURACJA PLIKÓW
 ========================= */
 
 $uploadDir = __DIR__ . '/../uploads/';
@@ -34,17 +56,6 @@ move_uploaded_file($_FILES['image']['tmp_name'], $imagePath);
    OCR
 ========================= */
 
-$selectedLang = $_POST['language'] ?? 'eng'; //Jezyk domyślny
-
-$languageMap = [
-    'eng' => 'pol+eng',
-    'deu' => 'pol+deu',
-    'spa' => 'pol+spa',
-    'fra' => 'pol+fra',
-];
-
-$lang = $languageMap[$selectedLang] ?? 'pol+eng';
-
 $command = TESSERACT_PATH . ' '
          . escapeshellarg($imagePath) . ' '
          . escapeshellarg($textPath)
@@ -67,7 +78,7 @@ $text = iconv('UTF-8', 'UTF-8//IGNORE', $text);
 $lines = array_filter(array_map('trim', explode("\n", $text)));
 
 /* =========================
-   SCALANIE LINII (BUFORY)
+   SCALANIE LINII
 ========================= */
 
 $separators = ['–', '—', '-'];
@@ -97,7 +108,7 @@ if ($buffer !== '') {
 }
 
 /* =========================
-   PARSOWANIE PAR SŁÓW
+   PARSOWANIE PAR
 ========================= */
 
 $pairs = [];
@@ -121,8 +132,50 @@ foreach ($mergedLines as $line) {
     }
 }
 
-session_start();
-$_SESSION['flashcards'] = $pairs;
+/* =========================
+   ZAPIS DO BAZY (TRANSAKCJA)
+========================= */
 
-header('Location: ../flashcards/study.php');
+try {
+    $pdo->beginTransaction();
+
+    $stmt = $pdo->prepare("
+        INSERT INTO folders (user_id, name, language)
+        VALUES (:user_id, :name, :language)
+    ");
+
+    $stmt->execute([
+        ':user_id' => $userId,
+        ':name'    => $folderName,
+        ':language'=> $selectedLang
+    ]);
+
+    $folderId = $pdo->lastInsertId();
+
+    $stmt = $pdo->prepare("
+        INSERT INTO flashcards (folder_id, word_front, word_back)
+        VALUES (:folder_id, :front, :back)
+    ");
+
+    foreach ($pairs as $pair) {
+        $stmt->execute([
+            ':folder_id' => $folderId,
+            ':front'     => $pair['lang1'],
+            ':back'      => $pair['lang2'],
+        ]);
+    }
+
+    $pdo->commit();
+
+} catch (Exception $e) {
+    $pdo->rollBack();
+    die('Błąd zapisu fiszek: ' . $e->getMessage());
+}
+
+
+/* =========================
+   REDIRECT
+========================= */
+
+header('Location: ../dashboard.php?created=1');
 exit;
