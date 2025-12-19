@@ -4,8 +4,9 @@ body {
 }
 
 .container {
-    max-width: 800px;
-    margin: auto;
+    max-width: 600px;
+    margin: 60px auto;
+    padding: 20px;
 }
 
 .upload-box {
@@ -164,4 +165,16 @@ body {
     justify-content: center;
     gap: 16px;
     flex-wrap: wrap;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form label {
+    display: flex;
+    flex-direction: column;
+    font-weight: 500;
 }

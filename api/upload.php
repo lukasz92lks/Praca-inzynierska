@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '../includes/auth_check.php';
-require_once __DIR__ . '../config/tesseract.php';
+require_once __DIR__ . '/../includes/auth_check.php';
+require_once __DIR__ . '/../config/tesseract.php';
 
 /* =========================
    KONFIGURACJA
@@ -34,13 +34,22 @@ move_uploaded_file($_FILES['image']['tmp_name'], $imagePath);
    OCR
 ========================= */
 
-$lang = $_POST['language'] ?? 'eng+pol';
+$selectedLang = $_POST['language'] ?? 'eng'; //Jezyk domyślny
+
+$languageMap = [
+    'eng' => 'pol+eng',
+    'deu' => 'pol+deu',
+    'spa' => 'pol+spa',
+    'fra' => 'pol+fra',
+];
+
+$lang = $languageMap[$selectedLang] ?? 'pol+eng';
 
 $command = TESSERACT_PATH . ' '
          . escapeshellarg($imagePath) . ' '
          . escapeshellarg($textPath)
          . ' -l ' . escapeshellarg($lang)
-         . ' --psm 1';
+         . ' --psm 1 --dpi 300';
 
 exec($command, $out, $code);
 
@@ -49,6 +58,7 @@ if ($code !== 0 || !file_exists($textPath . '.txt')) {
 }
 
 $text = file_get_contents($textPath . '.txt');
+$text = iconv('UTF-8', 'UTF-8//IGNORE', $text);
 
 /* =========================
    NORMALIZACJA TEKSTU

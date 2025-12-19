@@ -5,7 +5,6 @@ $dbname = 'project';      // <-- nazwa Twojej bazy danych
 $user = 'root';           // domyślny użytkownik XAMPP
 $pass = '';               // domyślnie puste hasło w XAMPP
 $charset = 'utf8mb4';
-
 $dsn = "mysql:host=$host;dbname=$dbname;charset=$charset";
 
 $options = [
