@@ -47,7 +47,13 @@ if ($selectedLang) {
 
 <main class="dashboard">
     <h1>Panel użytkownika</h1>
-    <p>Zostałeś pomyślnie zalogowany.</p>
+
+    <?php if (!empty($_SESSION['flash_message'])): ?>
+    <div class="flash-message-success">
+        <?= htmlspecialchars($_SESSION['flash_message']) ?>
+    </div>
+    <?php unset($_SESSION['flash_message']); ?>
+<?php endif; ?>
 
     <div class="dashboard-actions">
        <a href="flashcards/create.php" class="btn primary">Stwórz fiszki</a>

@@ -10,8 +10,7 @@ $langNames = [
     'eng' => 'Angielski',
     'deu' => 'Niemiecki',
     'spa' => 'Hiszpański',
-    'fra' => 'Francuski',
-    'pol' => 'Polski'
+    'fra' => 'Francuski'
 ];
 
 

@@ -274,3 +274,64 @@ body {
     color: #fff;
     border-color: #007bff;
 }
+
+.study-nav {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.flash-message-success {
+    padding-bottom: 15px;
+}
+
+.filter-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+/* =========================
+   STRONA NAUKI FISZEK
+========================= */
+.single-flashcard {
+    width: 300px;
+    height: 180px;
+    margin: 30px auto;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    perspective: 1000px;
+}
+
+.single-flashcard .card-front,
+.single-flashcard .card-back {
+    position: absolute;
+    backface-visibility: hidden;
+    font-size: 1.2rem;
+    text-align: center;
+    padding: 20px;
+}
+
+.single-flashcard .card-back {
+    transform: rotateY(180deg);
+}
+
+.single-flashcard.flipped .card-front {
+    transform: rotateY(180deg);
+}
+
+.single-flashcard.flipped .card-back {
+    transform: rotateY(360deg);
+}
+
+.study-actions {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+

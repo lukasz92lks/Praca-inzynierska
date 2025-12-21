@@ -177,5 +177,6 @@ try {
    REDIRECT
 ========================= */
 
-header('Location: ../dashboard.php?created=1');
+$_SESSION['flash_message'] = 'Pomyślnie utworzono zestaw fiszek.';
+header('Location: ../dashboard.php');
 exit;

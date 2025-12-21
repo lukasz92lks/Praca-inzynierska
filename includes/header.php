@@ -1,15 +1,16 @@
-<?php if (isset($_SESSION['user_id'])): ?>
-    <header class="topbar">
+<?php
+$isLogged = isset($_SESSION['user_id']);
+$homeUrl = $isLogged ? '/dashboard.php' : '/index.php';
+?>
+
+<header class="topbar">
     <div class="topbar-left">
-        <span class="logo">Flashcards AI</span>
+        <a href="<?= $homeUrl ?>" class="logo">Flashcards AI</a>
     </div>
 
     <div class="topbar-right">
-        <?php if (isset($_SESSION['user_id'])): ?>
+        <?php if ($isLogged): ?>
             <a href="/auth/logout.php" class="logout-link">Wyloguj</a>
         <?php endif; ?>
     </div>
-    </header>
-<?php else: ?>
-    <!-- menu dla niezalogowanego -->
-<?php endif; ?>
+</header>
