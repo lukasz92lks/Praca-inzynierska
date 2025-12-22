@@ -1,15 +1,14 @@
 <?php
+session_start();
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/database.php';
 
 $folderId = $_GET['folder'] ?? $_SESSION['study_folder'] ?? null;
-
-if (!$folderId) {
-    die('Brak zestawu.');
-}
-
+if (!$folderId) die('Brak zestawu');
 
 /* === START SESJI NAUKI === */
+$_SESSION['first_answers'] = [];
+
 if (!isset($_SESSION['study_cards'])) {
     $_SESSION['study_folder'] = $folderId;
 
@@ -17,44 +16,70 @@ if (!isset($_SESSION['study_cards'])) {
         SELECT id, word_front, word_back
         FROM flashcards
         WHERE folder_id = :folder_id
-        ORDER BY id ASC
     ");
     $stmt->execute([':folder_id' => $folderId]);
 
     $_SESSION['study_cards'] = $stmt->fetchAll();
-    $_SESSION['study_index'] = 0;
     $_SESSION['study_results'] = [];
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+/* === OBSŁUGA ODPOWIEDZI === */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SESSION['study_cards'])) {
     $answer = $_POST['answer'] ?? null;
 
     if ($answer) {
-        $currentIndex = $_SESSION['study_index'];
-        $cardId = $_SESSION['study_cards'][$currentIndex]['id'];
+        $currentCard = array_shift($_SESSION['study_cards']);
 
-        $_SESSION['study_results'][] = [
-            'card_id' => $cardId,
-            'result'  => $answer // known / unknown
-        ];
+        if ($answer === 'unknown') {
 
-        $_SESSION['study_index']++;
+            // zapisz pierwszą odpowiedź jeśli jeszcze nie było
+            if (!isset($_SESSION['first_answers'][$currentCard['id']])) {
+                $_SESSION['first_answers'][$currentCard['id']] = 'unknown';
+            }
+
+            $_SESSION['study_cards'][] = $currentCard;
+
+        } else {
+
+            if (!isset($_SESSION['first_answers'][$currentCard['id']])) {
+                $_SESSION['first_answers'][$currentCard['id']] = 'known';
+            }
+
+            $_SESSION['study_results'][] = [
+                'card_id' => $currentCard['id'],
+                'result'  => 'known'
+            ];
+        }
+
     }
 }
 
+/* === SPRAWDZENIE KOŃCA SESJI === */
+$finished = false;
+$summary = [];
 
-$index = $_SESSION['study_index'];
-$cards = $_SESSION['study_cards'];
-
-if ($index >= count($cards)) {
-    // Koniec nauki
-    unset($_SESSION['study_cards'], $_SESSION['study_index'], $_SESSION['study_folder']);
+if (empty($_SESSION['study_cards'])) {
     $finished = true;
-} else {
-    $currentCard = $cards[$index];
+
+    $total = count($_SESSION['study_results']);
+    $known = $total; // bo sesja trwa aż wszystkie będą znane
+
+    $percentage = $total > 0 ? 100 : 0;
+
+    $summary = [
+        'total' => $total,
+        'known' => $known,
+        'percentage' => $percentage
+    ];
+
+    // czyścimy tylko po WYŚWIETLENIU
+    unset(
+        $_SESSION['study_cards'],
+        $_SESSION['study_folder']
+    );
 }
 
-
+$currentCard = !$finished ? $_SESSION['study_cards'][0] : null;
 ?>
 <!DOCTYPE html>
 <html lang="pl">
@@ -67,13 +92,23 @@ if ($index >= count($cards)) {
 
 <?php include __DIR__ . '/../includes/header.php'; ?>
 
-<div class="container">
+<div class="container-study">
     <h1>Nauka – fiszki</h1>
 
-    <?php if (!empty($finished)): ?>
+    <?php if ($finished): ?>
 
-        <p>Koniec sesji nauki!</p>
-        <a href="list.php" class="btn primary">Wróć do zestawów</a>
+        <div class="study-summary">
+            <h2>Podsumowanie sesji</h2>
+
+            <p>Łączna liczba fiszek: <strong><?= $summary['total'] ?></strong></p>
+            <p>Poprawnie rozpoznane: <strong><?= $summary['known'] ?></strong></p>
+
+            <div class="summary-percent">
+                <?= $summary['percentage'] ?>%
+            </div>
+
+            <a href="list.php" class="btn primary">Wróć do zestawów</a>
+        </div>
 
     <?php else: ?>
 
@@ -93,7 +128,6 @@ if ($index >= count($cards)) {
 
     <?php endif; ?>
 </div>
-
 
 <script src="../js/script.js"></script>
 </body>
