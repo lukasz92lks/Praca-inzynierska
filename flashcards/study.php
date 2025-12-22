@@ -7,8 +7,6 @@ $folderId = $_GET['folder'] ?? $_SESSION['study_folder'] ?? null;
 if (!$folderId) die('Brak zestawu');
 
 /* === START SESJI NAUKI === */
-$_SESSION['first_answers'] = [];
-
 if (!isset($_SESSION['study_cards'])) {
     $_SESSION['study_folder'] = $folderId;
 
@@ -20,7 +18,11 @@ if (!isset($_SESSION['study_cards'])) {
     $stmt->execute([':folder_id' => $folderId]);
 
     $_SESSION['study_cards'] = $stmt->fetchAll();
-    $_SESSION['study_results'] = [];
+
+    // STATYSTYKI (INICJALIZACJA TYLKO RAZ)
+    $_SESSION['card_evaluated'] = [];
+    $_SESSION['total_cards'] = count($_SESSION['study_cards']);
+    $_SESSION['known_cards'] = 0;
 }
 
 /* === OBSŁUGA ODPOWIEDZI === */
@@ -29,28 +31,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SESSION['study_cards'])) {
 
     if ($answer) {
         $currentCard = array_shift($_SESSION['study_cards']);
+        $cardId = $currentCard['id'];
 
-        if ($answer === 'unknown') {
+        // LICZYMY TYLKO PIERWSZE PODEJŚCIE DO FISZKI
+        if (!isset($_SESSION['card_evaluated'][$cardId])) {
+            $_SESSION['card_evaluated'][$cardId] = true;
 
-            // zapisz pierwszą odpowiedź jeśli jeszcze nie było
-            if (!isset($_SESSION['first_answers'][$currentCard['id']])) {
-                $_SESSION['first_answers'][$currentCard['id']] = 'unknown';
+            if ($answer === 'known') {
+                $_SESSION['known_cards']++;
             }
-
-            $_SESSION['study_cards'][] = $currentCard;
-
-        } else {
-
-            if (!isset($_SESSION['first_answers'][$currentCard['id']])) {
-                $_SESSION['first_answers'][$currentCard['id']] = 'known';
-            }
-
-            $_SESSION['study_results'][] = [
-                'card_id' => $currentCard['id'],
-                'result'  => 'known'
-            ];
         }
 
+        // LOGIKA KOLEJKI
+        if ($answer === 'unknown') {
+            $_SESSION['study_cards'][] = $currentCard;
+        }
     }
 }
 
@@ -61,10 +56,12 @@ $summary = [];
 if (empty($_SESSION['study_cards'])) {
     $finished = true;
 
-    $total = count($_SESSION['study_results']);
-    $known = $total; // bo sesja trwa aż wszystkie będą znane
+    $total = $_SESSION['total_cards'];
+    $known = $_SESSION['known_cards'];
 
-    $percentage = $total > 0 ? 100 : 0;
+    $percentage = $total > 0
+        ? round(($known / $total) * 100)
+        : 0;
 
     $summary = [
         'total' => $total,
@@ -72,14 +69,59 @@ if (empty($_SESSION['study_cards'])) {
         'percentage' => $percentage
     ];
 
-    // czyścimy tylko po WYŚWIETLENIU
+
+    // === ZAPIS SESJI DO BAZY ===
+
+    // 1. historia sesji
+    $stmt = $pdo->prepare("
+        INSERT INTO flashcard_sessions
+        (user_id, folder_id, total_cards, known_cards, percentage)
+        VALUES (:user, :folder, :total, :known, :percent)
+    ");
+
+    $stmt->execute([
+        ':user'   => $_SESSION['user_id'],
+        ':folder'=> $folderId,
+        ':total' => $summary['total'],
+        ':known' => $summary['known'],
+        ':percent' => $summary['percentage']
+    ]);
+
+    // 2. statystyki zagregowane
+    $stmt = $pdo->prepare("
+        INSERT INTO flashcard_stats
+        (user_id, folder_id, last_percentage, best_percentage, sessions_count)
+        VALUES (:user, :folder, :last, :best, 1)
+        ON DUPLICATE KEY UPDATE
+            last_percentage = VALUES(last_percentage),
+            best_percentage = GREATEST(best_percentage, VALUES(best_percentage)),
+            sessions_count = sessions_count + 1,
+            last_studied = NOW()
+    ");
+
+    $stmt->execute([
+        ':user'   => $_SESSION['user_id'],
+        ':folder'=> $folderId,
+        ':last'  => $summary['percentage'],
+        ':best'  => $summary['percentage']
+    ]);
+
+
+
+    // SPRZĄTANIE SESJI NAUKI (NIE LOGOWANIA!)
     unset(
-        $_SESSION['study_cards'],
-        $_SESSION['study_folder']
-    );
+    $_SESSION['study_cards'],
+    $_SESSION['study_folder'],
+    $_SESSION['card_evaluated'],
+    $_SESSION['total_cards'],
+    $_SESSION['known_cards']
+);
+
 }
 
 $currentCard = !$finished ? $_SESSION['study_cards'][0] : null;
+
+
 ?>
 <!DOCTYPE html>
 <html lang="pl">

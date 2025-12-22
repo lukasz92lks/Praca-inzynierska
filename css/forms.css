@@ -1,0 +1,46 @@
+.upload-box {
+    border: 2px dashed #ccc;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.auth-form {
+    max-width: 400px;
+    margin: 40px auto;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.auth-form label {
+    display: block;
+    margin-top: 10px;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form label {
+    display: flex;
+    flex-direction: column;
+    font-weight: 500;
+}
+
+.filter-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.flash-message-success {
+    padding-bottom: 15px;
+}

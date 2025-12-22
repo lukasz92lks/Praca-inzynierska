@@ -1,0 +1,109 @@
+.dashboard {
+    max-width: 900px;
+    margin: 60px auto;
+    padding: 20px;
+    text-align: center;
+}
+
+.dashboard h1 {
+    margin-bottom: 10px;
+}
+
+.dashboard p {
+    margin-bottom: 30px;
+    color: #555;
+}
+
+.dashboard-actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* ===== LISTA ZESTAWÓW ===== */
+
+.flashcards-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.folder-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.folder-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.folder-card:hover {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    transform: translateY(-3px);
+}
+
+.folder-card h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+.folder-meta {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.folder-meta span {
+    display: block;
+}
+
+.folder-stats {
+    margin-top: 8px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    color: #555;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.folder-card .btn {
+    align-self: flex-start;
+}
+
+
+/* ===== WYBÓR JĘZYKA ===== */
+
+.lang-select {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.lang-btn {
+    padding: 8px 14px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    color: #333;
+    background-color: #f7f7f7;
+}
+
+.lang-btn:hover {
+    background-color: #eaeaea;
+}
+
+.lang-btn.active {
+    background-color: #007bff;
+    color: #fff;
+    border-color: #007bff;
+}

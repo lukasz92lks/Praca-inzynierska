@@ -20,14 +20,26 @@ $sql = "
         f.name,
         f.language,
         f.created_at,
-        COUNT(fc.id) AS flashcard_count
+        COUNT(fc.id) AS flashcard_count,
+
+        fs.last_percentage,
+        fs.best_percentage,
+        fs.sessions_count
+
     FROM folders f
-    LEFT JOIN flashcards fc ON fc.folder_id = f.id
-    WHERE f.user_id = :user_id
+    LEFT JOIN flashcards fc 
+        ON fc.folder_id = f.id
+
+    LEFT JOIN flashcard_stats fs
+        ON fs.folder_id = f.id
+        AND fs.user_id = :stats_user_id
+
+    WHERE f.user_id = :folders_user_id
 ";
 
 $params = [
-    ':user_id' => $_SESSION['user_id']
+    ':stats_user_id'   => $_SESSION['user_id'],
+    ':folders_user_id' => $_SESSION['user_id']
 ];
 
 if ($selectedLang) {
@@ -44,8 +56,8 @@ $sql .= " GROUP BY f.id ORDER BY f.created_at DESC";
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
-$folders = $stmt->fetchAll();
 
+$folders = $stmt->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -98,20 +110,37 @@ $folders = $stmt->fetchAll();
         <div class="folder-list">
             <?php foreach ($folders as $folder): ?>
                 <div class="folder-card">
-                    <h3><?= htmlspecialchars($folder['name']) ?></h3>
+    <h3><?= htmlspecialchars($folder['name']) ?></h3>
 
-                    <div class="folder-meta">
-                        <span>
-                        Język:
-                        <?= $langNames[$folder['language']] ?? strtoupper($folder['language']) ?>
-                        </span>
-                        <span>Fiszki: <?= $folder['flashcard_count'] ?></span>
-                    </div>
+        <div class="folder-meta">
+            <span>
+                Język:
+                <?= $langNames[$folder['language']] ?? strtoupper($folder['language']) ?>
+            </span>
+            <span>Fiszki: <?= $folder['flashcard_count'] ?></span>
+        </div>
 
-                    <a href="study.php?folder=<?= $folder['id'] ?>" class="btn primary">
-                        Ucz się
-                    </a>
-                </div>
+        <div class="folder-stats">
+            <span>
+                Ostatni:
+                <strong><?= $folder['last_percentage'] !== null ? $folder['last_percentage'].'%' : '—' ?></strong>
+            </span>
+
+            <span>
+                Najlepszy:
+                <strong><?= $folder['best_percentage'] !== null ? $folder['best_percentage'].'%' : '—' ?></strong>
+            </span>
+
+            <span>
+                Sesje:
+                <strong><?= $folder['sessions_count'] ?? 0 ?></strong>
+            </span>
+        </div>
+
+        <a href="study.php?folder=<?= $folder['id'] ?>" class="btn primary">
+            Ucz się
+        </a>
+    </div>
             <?php endforeach; ?>
         </div>
 

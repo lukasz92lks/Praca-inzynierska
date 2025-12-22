@@ -1,0 +1,21 @@
+.btn {
+    padding: 12px 24px;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.primary {
+    background: #007bff;
+    color: #fff;
+}
+
+.secondary {
+    background: #e0e0e0;
+    color: #000;
+}
+
+.study-actions {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
