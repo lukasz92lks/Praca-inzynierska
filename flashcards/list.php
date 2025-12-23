@@ -20,7 +20,9 @@ $sql = "
         f.name,
         f.language,
         f.created_at,
+
         COUNT(fc.id) AS flashcard_count,
+        SUM(CASE WHEN fc.level >= 2 THEN 1 ELSE 0 END) AS known_cards,
 
         fs.last_percentage,
         fs.best_percentage,
@@ -36,6 +38,7 @@ $sql = "
 
     WHERE f.user_id = :folders_user_id
 ";
+
 
 $params = [
     ':stats_user_id'   => $_SESSION['user_id'],
@@ -58,6 +61,8 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 
 $folders = $stmt->fetchAll();
+
+
 ?>
 
 <!DOCTYPE html>
@@ -108,16 +113,22 @@ $folders = $stmt->fetchAll();
     <?php else: ?>
 
         <div class="folder-list">
-            <?php foreach ($folders as $folder): ?>
-                <div class="folder-card">
-    <h3><?= htmlspecialchars($folder['name']) ?></h3>
+            <?php foreach ($folders as $folder): 
+                $known = (int)($folder['known_cards'] ?? 0);
+                $total = (int)($folder['flashcard_count'] ?? 0);
+                $progress = $total > 0 ? round(($known / $total) * 100) : 0;
+            ?>
+        <div class="folder-card">
+        <h3><?= htmlspecialchars($folder['name']) ?></h3>
 
         <div class="folder-meta">
             <span>
                 Język:
                 <?= $langNames[$folder['language']] ?? strtoupper($folder['language']) ?>
             </span>
-            <span>Fiszki: <?= $folder['flashcard_count'] ?></span>
+            
+            <span>Łącznie: <?= $folder['flashcard_count'] ?></span>
+
         </div>
 
         <div class="folder-stats">
@@ -134,6 +145,16 @@ $folders = $stmt->fetchAll();
             <span>
                 Sesje:
                 <strong><?= $folder['sessions_count'] ?? 0 ?></strong>
+            </span>
+
+            <span>
+                Opanowane:
+                <strong><?= $known ?> / <?= $total ?></strong>
+            </span>
+
+            <span>
+                Postęp:
+                <strong><?= $progress ?>%</strong>
             </span>
         </div>
 

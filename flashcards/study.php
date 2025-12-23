@@ -3,126 +3,76 @@ session_start();
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/database.php';
 
+
 $folderId = $_GET['folder'] ?? $_SESSION['study_folder'] ?? null;
 if (!$folderId) die('Brak zestawu');
 
 /* === START SESJI NAUKI === */
-if (!isset($_SESSION['study_cards'])) {
+if (
+    !isset($_SESSION['study_cards']) ||
+    $_SESSION['study_folder'] != $folderId
+) {
     $_SESSION['study_folder'] = $folderId;
 
     $stmt = $pdo->prepare("
-        SELECT id, word_front, word_back
+        SELECT id, word_front, word_back, level
         FROM flashcards
-        WHERE folder_id = :folder_id
+        WHERE folder_id = :folder
+        ORDER BY level ASC, RAND()
     ");
-    $stmt->execute([':folder_id' => $folderId]);
+    $stmt->execute([':folder' => $folderId]);
 
     $_SESSION['study_cards'] = $stmt->fetchAll();
-
-    // STATYSTYKI (INICJALIZACJA TYLKO RAZ)
-    $_SESSION['card_evaluated'] = [];
-    $_SESSION['total_cards'] = count($_SESSION['study_cards']);
-    $_SESSION['known_cards'] = 0;
+    $_SESSION['session_total'] = count($_SESSION['study_cards']);
+    $_SESSION['session_known'] = 0;
 }
 
 /* === OBSŁUGA ODPOWIEDZI === */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SESSION['study_cards'])) {
+
     $answer = $_POST['answer'] ?? null;
+    if (!$answer) return;
 
-    if ($answer) {
-        $currentCard = array_shift($_SESSION['study_cards']);
-        $cardId = $currentCard['id'];
+    $currentCard = array_shift($_SESSION['study_cards']);
+    $cardId = (int)$currentCard['id'];
+    $level  = (int)$currentCard['level'];
 
-        // LICZYMY TYLKO PIERWSZE PODEJŚCIE DO FISZKI
-        if (!isset($_SESSION['card_evaluated'][$cardId])) {
-            $_SESSION['card_evaluated'][$cardId] = true;
-
-            if ($answer === 'known') {
-                $_SESSION['known_cards']++;
-            }
-        }
-
-        // LOGIKA KOLEJKI
-        if ($answer === 'unknown') {
-            $_SESSION['study_cards'][] = $currentCard;
-        }
+    if ($answer === 'known') {
+        $newLevel = min($level + 1, 3);
+        $_SESSION['session_known']++;
+    } else {
+        $newLevel = 0;
     }
+
+    $stmt = $pdo->prepare("
+        UPDATE flashcards
+        SET level = :level
+        WHERE id = :id
+    ");
+    $stmt->execute([
+        ':level' => $newLevel,
+        ':id' => $cardId
+    ]);
 }
 
-/* === SPRAWDZENIE KOŃCA SESJI === */
-$finished = false;
-$summary = [];
 
-if (empty($_SESSION['study_cards'])) {
-    $finished = true;
+/* === KONIEC SESJI === */
+$finished = empty($_SESSION['study_cards']);
 
-    $total = $_SESSION['total_cards'];
-    $known = $_SESSION['known_cards'];
+if ($finished) {
+    $total = $_SESSION['session_total'];
+    $known = $_SESSION['session_known'];
 
     $percentage = $total > 0
         ? round(($known / $total) * 100)
         : 0;
-
-    $summary = [
-        'total' => $total,
-        'known' => $known,
-        'percentage' => $percentage
-    ];
-
-
-    // === ZAPIS SESJI DO BAZY ===
-
-    // 1. historia sesji
-    $stmt = $pdo->prepare("
-        INSERT INTO flashcard_sessions
-        (user_id, folder_id, total_cards, known_cards, percentage)
-        VALUES (:user, :folder, :total, :known, :percent)
-    ");
-
-    $stmt->execute([
-        ':user'   => $_SESSION['user_id'],
-        ':folder'=> $folderId,
-        ':total' => $summary['total'],
-        ':known' => $summary['known'],
-        ':percent' => $summary['percentage']
-    ]);
-
-    // 2. statystyki zagregowane
-    $stmt = $pdo->prepare("
-        INSERT INTO flashcard_stats
-        (user_id, folder_id, last_percentage, best_percentage, sessions_count)
-        VALUES (:user, :folder, :last, :best, 1)
-        ON DUPLICATE KEY UPDATE
-            last_percentage = VALUES(last_percentage),
-            best_percentage = GREATEST(best_percentage, VALUES(best_percentage)),
-            sessions_count = sessions_count + 1,
-            last_studied = NOW()
-    ");
-
-    $stmt->execute([
-        ':user'   => $_SESSION['user_id'],
-        ':folder'=> $folderId,
-        ':last'  => $summary['percentage'],
-        ':best'  => $summary['percentage']
-    ]);
-
-
-
-    // SPRZĄTANIE SESJI NAUKI (NIE LOGOWANIA!)
-    unset(
-    $_SESSION['study_cards'],
-    $_SESSION['study_folder'],
-    $_SESSION['card_evaluated'],
-    $_SESSION['total_cards'],
-    $_SESSION['known_cards']
-);
-
 }
 
-$currentCard = !$finished ? $_SESSION['study_cards'][0] : null;
-
-
+$currentCard = !$finished && !empty($_SESSION['study_cards'])
+    ? $_SESSION['study_cards'][0]
+    : null;
 ?>
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -142,11 +92,11 @@ $currentCard = !$finished ? $_SESSION['study_cards'][0] : null;
         <div class="study-summary">
             <h2>Podsumowanie sesji</h2>
 
-            <p>Łączna liczba fiszek: <strong><?= $summary['total'] ?></strong></p>
-            <p>Poprawnie rozpoznane: <strong><?= $summary['known'] ?></strong></p>
+            <p>Łączna liczba fiszek: <strong><?= $total ?></strong></p>
+            <p>Poprawnie rozpoznane: <strong><?= $known ?></strong></p>
 
             <div class="summary-percent">
-                <?= $summary['percentage'] ?>%
+                <?= $percentage ?>%
             </div>
 
             <a href="list.php" class="btn primary">Wróć do zestawów</a>
