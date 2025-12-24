@@ -1,26 +1,11 @@
-walk - chodzić
-
-stroll - spacerować
-
-march - maszerować
-
-wander - wędrować
-
-hike - wędrować (po górach)
-trek - wędrować (długodystansowo)
-step - stąpać
-
-tread - deptać, chodzić po czymś
-roam - wałęsać się
-
-stride - kroczyć
-
-saunter - przechadzać się
-shuffle - szurać nogami
-
-limp - kustykać
-
-stagger - chwiać się na nogach
-tiptoe - chodzić na palcach
-
-plod - człapać, ciężko stąpać
+beżowy - beige
+biały - blanc
+brązowy - marron
+czarny - noir
+czerwony - rouge
+niebieski -bleu
+różowy - rose
+fioletowy - violet
+zielony - vert
+żółty - jeune
+szary - gris

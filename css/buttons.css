@@ -19,3 +19,12 @@
     justify-content: center;
     gap: 20px;
 }
+.btn.success {
+    background: #28a745;
+    color: #fff;
+}
+
+.btn.danger {
+    background: #dc3545;
+    color: #fff;
+}

@@ -75,7 +75,11 @@ $folders = $stmt->fetchAll();
 <body>
 
 <?php include __DIR__ . '/../includes/header.php'; ?>
-
+<?php if (isset($_GET['deleted'])): ?>
+    <div class="flash-message-success">
+        Zestaw fiszek został usunięty.
+    </div>
+<?php endif; ?>
 <main class="flashcards-container">
 
     <h1>Twoje zestawy fiszek</h1>
@@ -153,14 +157,27 @@ $folders = $stmt->fetchAll();
             </span>
 
             <span>
-                Postęp:
-                <strong><?= $progress ?>%</strong>
+            Postęp:
+            <div class="progress-bar">
+            <div class="progress-fill" style="width: <?= $progress ?>%"></div>
+            </div>
             </span>
         </div>
-
+        
+        <div>
         <a href="study.php?folder=<?= $folder['id'] ?>" class="btn primary">
             Ucz się
         </a>
+        
+        <form method="post" action="delete_folder.php" class="delete-form">
+            <input type="hidden" name="folder_id" value="<?= $folder['id'] ?>">
+            <button class="btn danger"
+                    onclick="return confirm('Czy na pewno chcesz usunąć cały zestaw fiszek? Tej operacji nie można cofnąć.')">
+                Usuń zestaw
+            </button>
+        </form>
+        </div>
+
     </div>
             <?php endforeach; ?>
         </div>

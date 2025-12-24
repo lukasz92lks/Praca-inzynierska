@@ -60,13 +60,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SESSION['study_cards'])) {
 $finished = empty($_SESSION['study_cards']);
 
 if ($finished) {
+
+    // 1️⃣ LICZENIE STATYSTYK
     $total = $_SESSION['session_total'];
     $known = $_SESSION['session_known'];
 
     $percentage = $total > 0
         ? round(($known / $total) * 100)
         : 0;
+
+    // 2️⃣ ZAPIS STATYSTYK SESJI
+    $stmt = $pdo->prepare("
+        INSERT INTO flashcard_stats
+        (user_id, folder_id, last_percentage, best_percentage, sessions_count)
+        VALUES (:user, :folder, :last, :best, 1)
+        ON DUPLICATE KEY UPDATE
+            last_percentage = VALUES(last_percentage),
+            best_percentage = GREATEST(best_percentage, VALUES(best_percentage)),
+            sessions_count = sessions_count + 1,
+            last_studied = NOW()
+    ");
+
+    $stmt->execute([
+        ':user'   => $_SESSION['user_id'],
+        ':folder'=> $folderId,
+        ':last'  => $percentage,
+        ':best'  => $percentage
+    ]);
+
+    // 3️⃣ CZYSZCZENIE SESJI NAUKI
+    unset(
+        $_SESSION['study_cards'],
+        $_SESSION['study_folder'],
+        $_SESSION['session_total'],
+        $_SESSION['session_known']
+    );
 }
+
 
 $currentCard = !$finished && !empty($_SESSION['study_cards'])
     ? $_SESSION['study_cards'][0]

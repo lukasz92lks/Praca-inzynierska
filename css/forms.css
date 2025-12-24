@@ -44,3 +44,8 @@
 .flash-message-success {
     padding-bottom: 15px;
 }
+
+.delete-form {
+    display: inline;
+    margin-left: 10px;
+}

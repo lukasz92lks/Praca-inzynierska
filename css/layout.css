@@ -42,3 +42,14 @@
 .logout-link:hover {
     color: #000;
 }
+
+.topbar-nav a {
+    margin-left: 20px;
+    text-decoration: none;
+    color: #555;
+    font-size: 14px;
+}
+
+.topbar-nav a:hover {
+    color: #000;
+}

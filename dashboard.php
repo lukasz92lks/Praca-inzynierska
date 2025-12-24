@@ -46,22 +46,45 @@ if ($selectedLang) {
 <?php include __DIR__ . '/includes/header.php'; ?>
 
 <main class="dashboard">
-    <h1>Panel użytkownika</h1>
 
-    <?php if (!empty($_SESSION['flash_message'])): ?>
-    <div class="flash-message-success">
-        <?= htmlspecialchars($_SESSION['flash_message']) ?>
-    </div>
-    <?php unset($_SESSION['flash_message']); ?>
-<?php endif; ?>
+    <section class="dashboard-hero">
+        <h1>Panel użytkownika</h1>
+        <p>
+            Zarządzaj swoimi zestawami fiszek i ucz się języków
+            w sposób wspomagany inteligentnym systemem powtórek.
+        </p>
+    </section>
 
-    <div class="dashboard-actions">
-       <a href="flashcards/create.php" class="btn primary">Stwórz fiszki</a>
-        <a href="flashcards/list.php" class="btn secondary">Fiszki</a>
-        <a href="flashcards/match.php" class="btn secondary">Dopasowanie</a>
+    <section class="dashboard-actions-cards">
 
-    </div>
+        <a href="flashcards/create.php" class="action-card primary">
+            <h3>Stwórz fiszki</h3>
+            <p>Wgraj zdjęcie i automatycznie utwórz zestaw fiszek</p>
+        </a>
+
+        <a href="flashcards/list.php" class="action-card">
+            <h3>Fiszki</h3>
+            <p>Przeglądaj zestawy i rozpocznij naukę</p>
+        </a>
+
+        <a href="flashcards/match.php" class="action-card">
+            <h3>Dopasowanie</h3>
+            <p>Ćwicz słownictwo w trybie dopasowań</p>
+        </a>
+
+    </section>
+
+    <section class="dashboard-info">
+        <h2>Jak zacząć?</h2>
+        <ol>
+            <li>Utwórz nowy zestaw fiszek z obrazu</li>
+            <li>Rozpocznij naukę i oznacz znajomość słów</li>
+            <li>System dostosuje kolejność fiszek do Twoich postępów</li>
+        </ol>
+    </section>
+
 </main>
+
 
 <?php include __DIR__ . '/includes/footer.php'; ?>
 
