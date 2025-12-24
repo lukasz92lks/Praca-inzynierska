@@ -84,13 +84,21 @@ $folders = $stmt->fetchAll();
 
     <h1>Twoje zestawy fiszek</h1>
 <div class="lang-select">
-    <a href="list.php" class="lang-btn <?= !$selectedLang ? 'active' : '' ?>">
+    <a href="list.php"
+       class="lang-btn <?= !$selectedLang ? 'active' : '' ?>">
         Wszystkie
     </a>
 
     <?php foreach ($langNames as $code => $name): ?>
         <a href="list.php?lang=<?= $code ?>"
            class="lang-btn <?= $selectedLang === $code ? 'active' : '' ?>">
+
+            <img
+                src="/assets/icons/<?= $code ?>.svg"
+                alt="<?= $name ?>"
+                class="flag"
+            >
+
             <?= $name ?>
         </a>
     <?php endforeach; ?>
@@ -126,9 +134,13 @@ $folders = $stmt->fetchAll();
         <h3><?= htmlspecialchars($folder['name']) ?></h3>
 
         <div class="folder-meta">
-            <span>
-                Język:
-                <?= $langNames[$folder['language']] ?? strtoupper($folder['language']) ?>
+            <span class="folder-lang">
+            <img
+                src="/assets/icons/<?= htmlspecialchars($folder['language']) ?>.svg"
+                alt="<?= htmlspecialchars($folder['language']) ?>"
+                class="flag small"
+            >
+            <?= $langNames[$folder['language']] ?? strtoupper($folder['language']) ?>
             </span>
             
             <span>Łącznie: <?= $folder['flashcard_count'] ?></span>
@@ -164,11 +176,16 @@ $folders = $stmt->fetchAll();
             </span>
         </div>
         
-        <div>
+        <div class="study-buttons">
         <a href="study.php?folder=<?= $folder['id'] ?>" class="btn primary">
-            Ucz się
+            Nauka wszystkich
         </a>
-        
+        <a href="study.php?folder=<?= $folder['id'] ?>&mode=weak"
+        class="btn secondary">
+            Nauka nieopanowanych
+        </a>
+        </div>
+
         <form method="post" action="delete_folder.php" class="delete-form">
             <input type="hidden" name="folder_id" value="<?= $folder['id'] ?>">
             <button class="btn danger"
@@ -176,7 +193,7 @@ $folders = $stmt->fetchAll();
                 Usuń zestaw
             </button>
         </form>
-        </div>
+        
 
     </div>
             <?php endforeach; ?>

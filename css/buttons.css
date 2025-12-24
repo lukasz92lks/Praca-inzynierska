@@ -25,6 +25,18 @@
 }
 
 .btn.danger {
+    background: transparent;
+    color: #dc3545;
+    border: 1px solid #dc3545;
+}
+
+.btn.danger:hover {
     background: #dc3545;
     color: #fff;
+}
+
+.study-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
 }

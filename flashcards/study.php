@@ -5,26 +5,46 @@ require_once __DIR__ . '/../config/database.php';
 
 
 $folderId = $_GET['folder'] ?? $_SESSION['study_folder'] ?? null;
+$mode = $_GET['mode'] ?? 'all';
+$noCards = false;
+$noCardsMessage = null;
+
 if (!$folderId) die('Brak zestawu');
 
 /* === START SESJI NAUKI === */
 if (
     !isset($_SESSION['study_cards']) ||
+    !isset($_SESSION['study_folder']) ||
     $_SESSION['study_folder'] != $folderId
 ) {
     $_SESSION['study_folder'] = $folderId;
 
-    $stmt = $pdo->prepare("
+    $sql = "
         SELECT id, word_front, word_back, level
         FROM flashcards
         WHERE folder_id = :folder
-        ORDER BY level ASC, RAND()
-    ");
+    ";
+
+    if ($mode === 'weak') {
+        $sql .= " AND level < 2";
+    }
+
+    $sql .= " ORDER BY level ASC, RAND()";
+
+    $stmt = $pdo->prepare($sql);
     $stmt->execute([':folder' => $folderId]);
 
     $_SESSION['study_cards'] = $stmt->fetchAll();
-    $_SESSION['session_total'] = count($_SESSION['study_cards']);
-    $_SESSION['session_known'] = 0;
+
+    if (empty($_SESSION['study_cards'])) {
+        $noCards = true;
+        $noCardsMessage = $mode === 'weak'
+            ? 'Wszystkie fiszki w tym zestawie są już opanowane 🎉'
+            : 'Brak fiszek do nauki.';
+    } else {
+        $_SESSION['session_total'] = count($_SESSION['study_cards']);
+        $_SESSION['session_known'] = 0;
+    }
 }
 
 /* === OBSŁUGA ODPOWIEDZI === */
@@ -57,13 +77,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SESSION['study_cards'])) {
 
 
 /* === KONIEC SESJI === */
-$finished = empty($_SESSION['study_cards']);
+$finished = (
+    empty($_SESSION['study_cards']) &&
+    !$noCards &&
+    isset($_SESSION['session_total'], $_SESSION['session_known'])
+);
 
 if ($finished) {
 
     // 1️⃣ LICZENIE STATYSTYK
-    $total = $_SESSION['session_total'];
-    $known = $_SESSION['session_known'];
+     $total = $_SESSION['session_total'] ?? 0;
+    $known = $_SESSION['session_known'] ?? 0;
 
     $percentage = $total > 0
         ? round(($known / $total) * 100)
@@ -115,9 +139,13 @@ $currentCard = !$finished && !empty($_SESSION['study_cards'])
 <?php include __DIR__ . '/../includes/header.php'; ?>
 
 <div class="container-study">
-    <h1>Nauka – fiszki</h1>
 
-    <?php if ($finished): ?>
+    <?php if ($noCards): ?>
+
+        <p><?= $noCardsMessage ?></p>
+        <a href="list.php" class="btn primary">Wróć do zestawów</a>
+
+    <?php elseif ($finished): ?>
 
         <div class="study-summary">
             <h2>Podsumowanie sesji</h2>
@@ -133,6 +161,7 @@ $currentCard = !$finished && !empty($_SESSION['study_cards'])
         </div>
 
     <?php else: ?>
+
 
         <div class="single-flashcard" onclick="this.classList.toggle('flipped')">
             <div class="card-front">

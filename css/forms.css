@@ -45,7 +45,8 @@
     padding-bottom: 15px;
 }
 
-.delete-form {
-    display: inline;
-    margin-left: 10px;
+.study-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
 }

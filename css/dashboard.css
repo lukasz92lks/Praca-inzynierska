@@ -163,6 +163,9 @@
     font-size: 0.9rem;
     color: #333;
     background-color: #f7f7f7;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .lang-btn:hover {
@@ -173,6 +176,25 @@
     background-color: #007bff;
     color: #fff;
     border-color: #007bff;
+}
+
+.folder-language {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+}
+
+.flag {
+    width: 24px;
+    height: 16px;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.1);
+    flex-shrink: 0;
+}
+.lang-btn:hover .flag {
+    transform: scale(1.1);
+    transition: transform 0.15s ease;
 }
 
 .progress-bar {
