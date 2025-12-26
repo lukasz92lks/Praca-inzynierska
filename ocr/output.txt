@@ -6,6 +6,6 @@ czerwony - rouge
 niebieski -bleu
 różowy - rose
 fioletowy - violet
-zielony - vert
+zielony -vert
 żółty - jeune
 szary - gris

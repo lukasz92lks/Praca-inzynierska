@@ -75,14 +75,16 @@ $folders = $stmt->fetchAll();
 <body>
 
 <?php include __DIR__ . '/../includes/header.php'; ?>
-<?php if (isset($_GET['deleted'])): ?>
-    <div class="flash-message-success">
-        Zestaw fiszek został usunięty.
-    </div>
-<?php endif; ?>
+
 <main class="flashcards-container">
 
     <h1>Twoje zestawy fiszek</h1>
+<?php if (isset($_GET['deleted'])): ?>
+    <div class="alert success" id="close-alert">
+        Zestaw fiszek został usunięty ✔
+    </div>
+<?php endif; ?>
+
 <div class="lang-select">
     <a href="list.php"
        class="lang-btn <?= !$selectedLang ? 'active' : '' ?>">
@@ -177,26 +179,33 @@ $folders = $stmt->fetchAll();
         </div>
         
         <div class="study-buttons">
-        <a href="study.php?folder=<?= $folder['id'] ?>" class="btn primary">
-            Nauka wszystkich
-        </a>
-        <a href="study.php?folder=<?= $folder['id'] ?>&mode=weak"
-        class="btn secondary">
-            Nauka nieopanowanych
-        </a>
+            <a href="study.php?folder=<?= $folder['id'] ?>"
+            class="btn primary full">
+                Nauka wszystkich
+            </a>
+
+            <a href="study.php?folder=<?= $folder['id'] ?>&mode=weak"
+            class="btn secondary full">
+                Nauka nieopanowanych
+            </a>
+
+            <a href="match.php?folder=<?= $folder['id'] ?>"
+            class="btn outline full">
+                Tryb dopasowania
+            </a>
         </div>
 
-        <form method="post" action="delete_folder.php" class="delete-form">
+        <form method="post"
+            action="delete_folder.php"
+            class="delete-form"
+            onsubmit="return confirm('Czy na pewno chcesz usunąć ten zestaw?')">
             <input type="hidden" name="folder_id" value="<?= $folder['id'] ?>">
-            <button class="btn danger"
-                    onclick="return confirm('Czy na pewno chcesz usunąć cały zestaw fiszek? Tej operacji nie można cofnąć.')">
+            <button type="submit" class="btn danger outline full">
                 Usuń zestaw
             </button>
         </form>
-        
-
-    </div>
-            <?php endforeach; ?>
+        </div>
+        <?php endforeach; ?>
         </div>
 
     <?php endif; ?>
@@ -204,6 +213,5 @@ $folders = $stmt->fetchAll();
 </main>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>
-
 </body>
 </html>

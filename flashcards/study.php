@@ -93,7 +93,21 @@ if ($finished) {
         ? round(($known / $total) * 100)
         : 0;
 
-    // 2️⃣ ZAPIS STATYSTYK SESJI
+    $stmt = $pdo->prepare("
+        INSERT INTO flashcard_sessions
+        (user_id, folder_id, total_cards, known_cards, percentage, mode)
+        VALUES (:user, :folder, :total, :known, :percent, :mode)
+    ");
+
+    $stmt->execute([
+        ':user'   => $_SESSION['user_id'],
+        ':folder' => $folderId,
+        ':total'  => $total,
+        ':known'  => $known,
+        ':percent'=> $percentage,
+        ':mode'   => $mode
+    ]);
+
     $stmt = $pdo->prepare("
         INSERT INTO flashcard_stats
         (user_id, folder_id, last_percentage, best_percentage, sessions_count)

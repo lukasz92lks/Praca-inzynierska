@@ -35,8 +35,71 @@
     color: #fff;
 }
 
+.folder-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+}
+
 .study-buttons {
     display: flex;
+    flex-direction: column;
     gap: 10px;
-    flex-wrap: wrap;
+    margin-top: 12px;
 }
+
+/* wszystkie przyciski w karcie */
+.study-buttons .btn,
+.delete-form .btn {
+    width: 100%;
+    height: 44px;              /* RÓWNA WYSOKOŚĆ */
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0;
+}
+
+/* PRIMARY – główna akcja */
+.btn.primary {
+    background: #007bff;
+    color: #fff;
+}
+
+/* SECONDARY – lżejsza */
+.btn.secondary {
+    background: #ffffff;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.btn.secondary:hover {
+    background: #e6e6e6;
+}
+
+/* DELETE – NA DOLE, SUBTELNY */
+.delete-form {
+    margin: 0;                 
+    margin-top: 12px;
+    border-top: 1px solid #eee;
+    padding-top: 12px;
+}
+
+
+.btn.danger {
+    background: transparent;
+    border: 1px dashed #dc3545;   /* <-- kluczowe */
+    color: #dc3545;
+    font-size: 13px;
+}
+
+.btn.danger:hover {
+    background: #dc3545;
+    color: #fff;
+}
+
+
+
+

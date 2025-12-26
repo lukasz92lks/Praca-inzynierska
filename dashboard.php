@@ -67,6 +67,11 @@ if ($selectedLang) {
             <p>Przeglądaj zestawy i rozpocznij naukę</p>
         </a>
 
+        <a href="flashcards/history.php" class="action-card">
+            <h3>Historia nauki</h3>
+            <p>Przejrzyj swoje postępy w nauce</p>
+        </a>
+
         <a href="flashcards/match.php" class="action-card">
             <h3>Dopasowanie</h3>
             <p>Ćwicz słownictwo w trybie dopasowań</p>
