@@ -42,6 +42,10 @@
     color: inherit;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+.primary {
+    background: #007bff;
+    color: #fff;
+}
 
 .action-card:hover {
     transform: translateY(-4px);

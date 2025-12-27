@@ -190,7 +190,7 @@ $folders = $stmt->fetchAll();
             </a>
 
             <a href="match.php?folder=<?= $folder['id'] ?>"
-            class="btn outline full">
+            class="btn secondary full">
                 Tryb dopasowania
             </a>
         </div>
@@ -200,7 +200,7 @@ $folders = $stmt->fetchAll();
             class="delete-form"
             onsubmit="return confirm('Czy na pewno chcesz usunąć ten zestaw?')">
             <input type="hidden" name="folder_id" value="<?= $folder['id'] ?>">
-            <button type="submit" class="btn danger outline full">
+            <button type="submit" class="btn danger">
                 Usuń zestaw
             </button>
         </form>

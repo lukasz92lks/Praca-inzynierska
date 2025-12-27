@@ -4,11 +4,6 @@
     border-radius: 6px;
 }
 
-.primary {
-    background: #007bff;
-    color: #fff;
-}
-
 .secondary {
     background: #e0e0e0;
     color: #000;
@@ -92,7 +87,6 @@
     border: 1px dashed #dc3545;
     color: #dc3545;
     font-size: 13px;
-    width: 25%;
 }
 
 .btn.danger:hover {

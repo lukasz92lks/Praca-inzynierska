@@ -20,12 +20,55 @@
 
 /* ===== TOP BAR ===== */
 .topbar {
+    background: #ffffff;
+    border-bottom: 1px solid #eaeaea;
+    position: sticky;
+    top: 0;
+    z-index: 100;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 12px 24px;
-    border-bottom: 1px solid #e0e0e0;
-    background-color: #ffffff;
+    justify-content: space-between;
+    padding: 14px 28px;
+}
+
+
+.topbar-left .logo {
+    font-size: 20px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #111;
+}
+
+.topbar-left .logo::after {
+    content: "AI";
+    color: #007bff;
+    margin-left: 4px;
+}
+
+/* NAWIGACJA */
+.topbar-nav {
+    display: flex;
+    gap: 20px;
+}
+
+.topbar-nav a {
+    text-decoration: none;
+    color: #444;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.topbar-nav a:hover {
+    background: #f1f5ff;
+    color: #007bff;
+}
+
+/* PRAWA STRONA */
+.topbar-right {
+    display: flex;
+    align-items: center;
 }
 
 .logo {
@@ -35,21 +78,14 @@
 
 .logout-link {
     text-decoration: none;
-    color: #555;
-    font-size: 14px;
+    font-weight: 500;
+    color: #dc3545;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: background 0.2s ease, color 0.2s ease;
 }
 
 .logout-link:hover {
-    color: #000;
-}
-
-.topbar-nav a {
-    margin-left: 20px;
-    text-decoration: none;
-    color: #555;
-    font-size: 14px;
-}
-
-.topbar-nav a:hover {
-    color: #000;
+    background: #fdecec;
+    color: #b02a37;
 }

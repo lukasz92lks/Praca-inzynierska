@@ -15,7 +15,7 @@ $homeUrl = $isLogged ? '/dashboard.php' : '/index.php';
 
 <header class="topbar">
     <div class="topbar-left">
-        <a href="<?= $homeUrl ?>" class="logo">Flashcards AI</a>
+        <a href="<?= $homeUrl ?>" class="logo">Flashcards</a>
     </div>
 
     <nav class="topbar-nav">

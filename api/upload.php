@@ -65,7 +65,7 @@ $command = TESSERACT_PATH . ' '
          . escapeshellarg($imagePath) . ' '
          . escapeshellarg($textPath)
          . ' -l ' . escapeshellarg($lang)
-         . ' --psm 1 --dpi 300';
+         . ' --psm 1';
 
 exec($command, $out, $code);
 
