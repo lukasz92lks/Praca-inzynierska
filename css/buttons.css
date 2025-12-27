@@ -19,21 +19,8 @@
     justify-content: center;
     gap: 20px;
 }
-.btn.success {
-    background: #28a745;
-    color: #fff;
-}
 
-.btn.danger {
-    background: transparent;
-    color: #dc3545;
-    border: 1px solid #dc3545;
-}
 
-.btn.danger:hover {
-    background: #dc3545;
-    color: #fff;
-}
 
 .folder-card {
     background: #fff;
@@ -87,18 +74,32 @@
     padding-top: 12px;
 }
 
+.btn.success {
+    background: transparent;
+    border: 1px dashed #28a745;
+    color: #28a745;
+    font-size: 13px;
+    width: 25%;
+}
+
+.btn.success:hover {
+    background: #28a745;
+    color: #fff;
+}
 
 .btn.danger {
     background: transparent;
-    border: 1px dashed #dc3545;   /* <-- kluczowe */
+    border: 1px dashed #dc3545;
     color: #dc3545;
     font-size: 13px;
+    width: 25%;
 }
 
 .btn.danger:hover {
     background: #dc3545;
     color: #fff;
 }
+
 
 
 

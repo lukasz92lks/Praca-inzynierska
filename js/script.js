@@ -17,55 +17,84 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3500);
 });
 
-let selectedLeft = null;
-let selectedRight = null;
-let matched = 0;
+document.addEventListener("DOMContentLoaded", () => {
+    const cards = document.querySelectorAll(".match-card");
 
-const items = document.querySelectorAll('.match-item');
-const result = document.getElementById('result');
+    let errors = 0;
+    const errorCounter = document.getElementById("errorCount");
+    let leftSelected = null;
+    let rightSelected = null;
+    let lock = false;
 
-items.forEach(item => {
-    item.addEventListener('click', () => {
+    cards.forEach(card => {
+        card.addEventListener("click", () => {
+            if (lock) return;
+            if (card.classList.contains("matched")) return;
 
-        if (item.classList.contains('matched')) return;
+            const side = card.dataset.side;
 
-        if (item.dataset.side === 'left') {
-            if (selectedLeft) selectedLeft.classList.remove('active');
-            selectedLeft = item;
-            item.classList.add('active');
-        }
+            // Lewa kolumna
+            if (side === "left") {
+                if (leftSelected) {
+                    leftSelected.classList.remove("selected");
+                }
+                leftSelected = card;
+                card.classList.add("selected");
+            }
 
-        if (item.dataset.side === 'right') {
-            if (selectedRight) selectedRight.classList.remove('active');
-            selectedRight = item;
-            item.classList.add('active');
-        }
+            // Prawa kolumna
+            if (side === "right") {
+                if (rightSelected) {
+                    rightSelected.classList.remove("selected");
+                }
+                rightSelected = card;
+                card.classList.add("selected");
+            }
 
-        if (selectedLeft && selectedRight) {
-            checkMatch();
-        }
+            if (leftSelected && rightSelected) {
+                checkMatch();
+            }
+        });
     });
-});
 
-function checkMatch() {
-    if (selectedLeft.dataset.id === selectedRight.dataset.id) {
-        selectedLeft.classList.add('matched');
-        selectedRight.classList.add('matched');
-        matched++;
+    function checkMatch() {
+        lock = true;
 
-        result.textContent = 'Dobrze! ✅';
-        result.className = 'match-result success';
-    } else {
-        result.textContent = 'Źle ❌';
-        result.className = 'match-result error';
+        if (leftSelected.dataset.id === rightSelected.dataset.id) {
+        //dobra para
+            leftSelected.classList.add("matched");
+            rightSelected.classList.add("matched");
+        } else {
+        //zła para
+            errors++;
+            errorCounter.textContent = errors;
+
+            setTimeout(() => {
+            leftSelected.classList.remove("selected");
+            rightSelected.classList.remove("selected");
+            }, 600);
+        }
+
 
         setTimeout(() => {
-            selectedLeft.classList.remove('active');
-            selectedRight.classList.remove('active');
-        }, 500);
+            leftSelected.classList.remove("selected");
+            rightSelected.classList.remove("selected");
+            leftSelected = null;
+            rightSelected = null;
+            lock = false;
+            checkFinish();
+        }, 700);
     }
 
-    selectedLeft = null;
-    selectedRight = null;
-}
+    function checkFinish() {
+        const remaining = document.querySelectorAll(".match-card:not(.matched)");
+        if (remaining.length === 0) {
+            setTimeout(() => {
+                alert("🎉 Brawo! Dopasowałeś wszystkie pary!");
+            }, 300);
+        }
+    }
+});
+
+
 
