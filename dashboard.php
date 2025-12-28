@@ -72,9 +72,9 @@ if ($selectedLang) {
             <p>Przejrzyj swoje postępy w nauce</p>
         </a>
 
-        <a href="flashcards/match.php" class="action-card">
-            <h3>Dopasowanie</h3>
-            <p>Ćwicz słownictwo w trybie dopasowań</p>
+        <a href="flashcards/generate.php" class="action-card">
+            <h3>Nauka tematyczna (AI)</h3>
+            <p>Wygeneruj zestaw słownictwa na wybrany temat</p>
         </a>
 
     </section>
