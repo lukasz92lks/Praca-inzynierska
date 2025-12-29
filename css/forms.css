@@ -45,8 +45,29 @@
     padding-bottom: 15px;
 }
 
-.study-buttons {
+.form-box label {
     display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 18px;
+    font-weight: 500;
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 15px;
 }
+.form-box input,
+.form-box select {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 15px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-box input:focus,
+.form-box select:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(4, 120, 244, 0.15);
+}
+
+

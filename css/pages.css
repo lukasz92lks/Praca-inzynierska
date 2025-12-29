@@ -79,6 +79,11 @@
     color: #1e7e34;
     border: 1px solid #b7e4c7;
 }
+.generate-container {
+    max-width: 600px;
+    margin: 60px auto;
+    padding: 20px;
+}
 
 
 

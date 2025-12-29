@@ -50,6 +50,10 @@
     color: #fff;
 }
 
+.btn.primary:hover {
+    background: #0056b3;
+}
+
 /* SECONDARY – lżejsza */
 .btn.secondary {
     background: #ffffff;
@@ -92,6 +96,12 @@
 .btn.danger:hover {
     background: #dc3545;
     color: #fff;
+}
+
+.generate-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
 }
 
 
