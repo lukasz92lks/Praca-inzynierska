@@ -29,7 +29,7 @@ require_once __DIR__ . '/../includes/auth_check.php';
         <?php unset($_SESSION['flash_error']); ?>
     <?php endif; ?>
 
-    <form method="post" action="api/generate_quote.php" class="form-box">
+    <form method="post" action="/../api/generate_quote.php" class="form-box">
 
         <label>
             Nazwa zestawu

@@ -1,78 +1,74 @@
 <?php
+session_start();
+
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/ai_generator.php';
 
 /* =========================
-   DANE Z FORMULARZA
+   1️⃣ DANE UŻYTKOWNIKA
 ========================= */
 
 $userId = $_SESSION['user_id'];
 
+/* =========================
+   2️⃣ POBRANIE DANYCH Z FORMULARZA
+========================= */
+
 $folderName = trim($_POST['folder_name'] ?? '');
 $language   = $_POST['language'] ?? 'eng';
-$count      = (int)($_POST['count'] ?? 10);
 $topic      = trim($_POST['topic'] ?? '');
+$amount     = (int)($_POST['amount'] ?? 10);
 
 /* =========================
-   WALIDACJA
+   3️⃣ WALIDACJA
 ========================= */
 
-if ($folderName === '') {
-    die('Brak nazwy zestawu.');
+if ($topic === '') {
+    $_SESSION['flash_error'] = 'Podaj temat zestawu.';
+    header('Location: ../generate.php');
+    exit;
 }
 
-if ($count < 5 || $count > 30) {
-    die('Nieprawidłowa liczba fiszek.');
-}
-
-$allowedLanguages = ['eng', 'deu', 'spa', 'fra'];
-if (!in_array($language, $allowedLanguages, true)) {
-    die('Nieprawidłowy język.');
+if ($amount < 5 || $amount > 20) {
+    $_SESSION['flash_error'] = 'Liczba fiszek musi być w zakresie 5–20.';
+    header('Location: ../generate.php');
+    exit;
 }
 
 /* =========================
-   PRZYGOTOWANIE DANYCH DLA AI
+   4️⃣ GENEROWANIE FISZEK
 ========================= */
 
-/*
- Tu docelowo:
- - budujemy prompt
- - wywołujemy API AI
- - parsujemy odpowiedź
-*/
-
-// ⛔ NA RAZIE SYMULACJA ODPOWIEDZI AI
-$generatedPairs = [];
-
-for ($i = 1; $i <= $count; $i++) {
-    $generatedPairs[] = [
-        'front' => "Word $i",
-        'back'  => "Translation $i"
-    ];
-}
+$generatedPairs = generatePairsFromAI(
+    $language,
+    'pol',
+    $topic,
+    $amount
+);
 
 /* =========================
-   ZAPIS DO BAZY
+   5️⃣ ZAPIS DO BAZY (TRANSAKCJA)
 ========================= */
 
 try {
     $pdo->beginTransaction();
 
-    // 1️⃣ folder
+    // folder
     $stmt = $pdo->prepare("
         INSERT INTO folders (user_id, name, language)
-        VALUES (:user, :name, :language)
+        VALUES (:user, :name, :lang)
     ");
 
     $stmt->execute([
-        ':user'     => $userId,
-        ':name'     => $folderName,
-        ':language' => $language
+        ':user' => $userId,
+        ':name' => $folderName !== '' ? $folderName : 'Zestaw: ' . ucfirst($topic),
+        ':lang' => $language
     ]);
 
     $folderId = $pdo->lastInsertId();
 
-    // 2️⃣ fiszki
+    // fiszki
     $stmt = $pdo->prepare("
         INSERT INTO flashcards (folder_id, word_front, word_back)
         VALUES (:folder, :front, :back)
@@ -82,7 +78,7 @@ try {
         $stmt->execute([
             ':folder' => $folderId,
             ':front'  => $pair['front'],
-            ':back'   => $pair['back']
+            ':back'   => $pair['back'],
         ]);
     }
 
@@ -90,13 +86,15 @@ try {
 
 } catch (Exception $e) {
     $pdo->rollBack();
-    die('Błąd generowania fiszek: ' . $e->getMessage());
+    $_SESSION['flash_error'] = 'Wystąpił błąd podczas zapisu zestawu.';
+    header('Location: ../generate.php');
+    exit;
 }
 
 /* =========================
-   REDIRECT
+   6️⃣ SUKCES
 ========================= */
 
-$_SESSION['flash_message'] = 'Zestaw fiszek został wygenerowany.';
-header('Location: ../list.php');
+$_SESSION['flash_message'] = 'Zestaw został wygenerowany.';
+header('Location: ../flashcards/list.php');
 exit;

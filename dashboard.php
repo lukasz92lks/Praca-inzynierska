@@ -82,9 +82,10 @@ if ($selectedLang) {
     <section class="dashboard-info">
         <h2>Jak zacząć?</h2>
         <ol>
-            <li>Utwórz nowy zestaw fiszek z obrazu</li>
+            <li>Utwórz nowy zestaw fiszek z obrazu lub za pomocą generatora AI</li>
             <li>Rozpocznij naukę i oznacz znajomość słów</li>
             <li>System dostosuje kolejność fiszek do Twoich postępów</li>
+            <li>Aby opanować słowo, musisz poprawnie je rozpoznać dwa razy z rzędu</li>
         </ol>
     </section>
 
