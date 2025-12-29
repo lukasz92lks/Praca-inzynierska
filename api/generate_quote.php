@@ -3,49 +3,32 @@ session_start();
 
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/ai_generator.php';
+require_once __DIR__ . '/../services/ai.php';
 
-/* =========================
-   1️⃣ DANE UŻYTKOWNIKA
-========================= */
-
-$userId = $_SESSION['user_id'];
-
-/* =========================
-   2️⃣ POBRANIE DANYCH Z FORMULARZA
-========================= */
-
-$folderName = trim($_POST['folder_name'] ?? '');
+$userId     = $_SESSION['user_id'];
+$folderName = $_POST['folder_name'] ?? '';
 $language   = $_POST['language'] ?? 'eng';
-$topic      = trim($_POST['topic'] ?? '');
+$topic      = $_POST['topic'] ?? '';
 $amount     = (int)($_POST['amount'] ?? 10);
 
-/* =========================
-   3️⃣ WALIDACJA
-========================= */
-
-if ($topic === '') {
-    $_SESSION['flash_error'] = 'Podaj temat zestawu.';
-    header('Location: ../generate.php');
-    exit;
+if ($folderName === '') {
+    $folderName = 'Zestaw: ' . ucfirst($topic);
 }
 
-if ($amount < 5 || $amount > 20) {
-    $_SESSION['flash_error'] = 'Liczba fiszek musi być w zakresie 5–20.';
-    header('Location: ../generate.php');
-    exit;
-}
 
-/* =========================
-   4️⃣ GENEROWANIE FISZEK
-========================= */
-
-$generatedPairs = generatePairsFromAI(
+$pairs = generatePairsFromAI(
     $language,
     'pol',
     $topic,
     $amount
 );
+
+if (count($pairs) < 3) {
+    throw new Exception('AI wygenerowało za mało fiszek');
+}
+
+// zapis do bazy
+
 
 /* =========================
    5️⃣ ZAPIS DO BAZY (TRANSAKCJA)
@@ -56,13 +39,13 @@ try {
 
     // folder
     $stmt = $pdo->prepare("
-        INSERT INTO folders (user_id, name, language)
-        VALUES (:user, :name, :lang)
+    INSERT INTO folders (user_id, name, language)
+    VALUES (:user, :name, :lang)
     ");
 
     $stmt->execute([
-        ':user' => $userId,
-        ':name' => $folderName !== '' ? $folderName : 'Zestaw: ' . ucfirst($topic),
+        ':user' => $_SESSION['user_id'],
+        ':name' => $folderName,
         ':lang' => $language
     ]);
 
@@ -74,11 +57,11 @@ try {
         VALUES (:folder, :front, :back)
     ");
 
-    foreach ($generatedPairs as $pair) {
+    foreach ($pairs as $pair) {
         $stmt->execute([
             ':folder' => $folderId,
-            ':front'  => $pair['front'],
-            ':back'   => $pair['back'],
+            ':front'  => $pair['front_word'],
+            ':back'   => $pair['back_word'],
         ]);
     }
 
@@ -86,9 +69,11 @@ try {
 
 } catch (Exception $e) {
     $pdo->rollBack();
-    $_SESSION['flash_error'] = 'Wystąpił błąd podczas zapisu zestawu.';
-    header('Location: ../generate.php');
-    exit;
+    die(
+        'Błąd zapisu zestawu:<br><pre>' .
+        htmlspecialchars($e->getMessage()) .
+        '</pre>'
+    );
 }
 
 /* =========================
