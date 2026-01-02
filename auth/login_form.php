@@ -6,6 +6,6 @@
 
     <label for="password">Hasło</label>
     <input type="password" name="password" id="password" required>
-
-    <button type="submit">Zaloguj się</button>
+    <br><br>
+    <button type="submit" class="btn primary">Zaloguj się</button>
 </form>
