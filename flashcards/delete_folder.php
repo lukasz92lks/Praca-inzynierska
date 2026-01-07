@@ -16,7 +16,6 @@ if (!$folderId) {
     exit;
 }
 
-// bezpieczeństwo: usuwamy TYLKO folder należący do użytkownika
 $stmt = $pdo->prepare("
     DELETE FROM folders
     WHERE id = :id AND user_id = :user

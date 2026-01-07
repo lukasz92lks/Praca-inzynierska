@@ -11,7 +11,6 @@ $noCardsMessage = null;
 
 if (!$folderId) die('Brak zestawu');
 
-/* === START SESJI NAUKI === */
 if (
     !isset($_SESSION['study_cards']) ||
     !isset($_SESSION['study_folder']) ||
@@ -47,7 +46,6 @@ if (
     }
 }
 
-/* === OBSŁUGA ODPOWIEDZI === */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SESSION['study_cards'])) {
 
     $answer = $_POST['answer'] ?? null;
@@ -76,7 +74,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SESSION['study_cards'])) {
 }
 
 
-/* === KONIEC SESJI === */
 $finished = (
     empty($_SESSION['study_cards']) &&
     !$noCards &&

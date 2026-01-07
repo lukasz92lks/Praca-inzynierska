@@ -1,5 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) { //sesje włączone ale nieaktywne
+if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
