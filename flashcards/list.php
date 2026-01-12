@@ -133,7 +133,11 @@ $folders = $stmt->fetchAll();
                 $progress = $total > 0 ? round(($known / $total) * 100) : 0;
             ?>
         <div class="folder-card">
+        
         <h3><?= htmlspecialchars($folder['name']) ?></h3>
+         <a href="edit.php?folder=<?= $folder['id'] ?>" class="settingsButton" title="Edytuj zestaw">
+            <img src="/assets/icons/settings.svg" alt="Edytuj" width="20" height="20">
+        </a>
 
         <div class="folder-meta">
             <span class="folder-lang">
@@ -194,6 +198,7 @@ $folders = $stmt->fetchAll();
                 Tryb dopasowania
             </a>
         </div>
+       
 
         <form method="post"
             action="delete_folder.php"

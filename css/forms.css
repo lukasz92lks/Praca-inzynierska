@@ -69,5 +69,15 @@
     border-color: #007bff;
     box-shadow: 0 0 0 3px rgba(4, 120, 244, 0.15);
 }
+.edit-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.edit-row input {
+    flex: 1;
+    padding: 8px;
+}
 
 
