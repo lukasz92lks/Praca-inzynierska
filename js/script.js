@@ -96,5 +96,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
+document.getElementById('image').addEventListener('change', function() {
+    const fileName = this.files.length ? this.files[0].name : 'Nie wybrano pliku';
+    document.getElementById('fileName').textContent = fileName;
+});
+
 
 

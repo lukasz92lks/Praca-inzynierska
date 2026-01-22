@@ -58,7 +58,7 @@ if ($selectedLang) {
     <section class="dashboard-actions-cards">
 
         <a href="flashcards/create.php" class="action-card primary">
-            <h3>Stwórz fiszki</h3>
+            <h3>Utwórz fiszki (OCR)</h3>
             <p>Wgraj zdjęcie i automatycznie utwórz zestaw fiszek</p>
         </a>
 
@@ -67,15 +67,17 @@ if ($selectedLang) {
             <p>Przeglądaj zestawy i rozpocznij naukę</p>
         </a>
 
+        <a href="flashcards/generate.php" class="action-card">
+            <h3>Generator fiszek (AI)</h3>
+            <p>Wygeneruj zestaw słownictwa na wybrany temat</p>
+        </a>
+
         <a href="flashcards/history.php" class="action-card">
             <h3>Historia nauki</h3>
             <p>Przejrzyj swoje postępy w nauce</p>
         </a>
 
-        <a href="flashcards/generate.php" class="action-card">
-            <h3>Nauka tematyczna (AI)</h3>
-            <p>Wygeneruj zestaw słownictwa na wybrany temat</p>
-        </a>
+        
 
     </section>
 

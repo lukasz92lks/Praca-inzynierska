@@ -107,19 +107,24 @@ $folders = $stmt->fetchAll();
 </div>
 
     <form method="get" class="filter-form">
-    <input
-        type="text"
-        name="q"
-        placeholder="Szukaj zestawu..."
-        value="<?= htmlspecialchars($search ?? '') ?>"
-    >
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+                type="text"
+                name="q"
+                placeholder="Szukaj zestawu..."
+                value="<?= htmlspecialchars($search ?? '') ?>"
+            >
 
-    <?php if ($selectedLang): ?>
-        <input type="hidden" name="lang" value="<?= htmlspecialchars($selectedLang) ?>">
-    <?php endif; ?>
+            <?php if ($selectedLang): ?>
+                <input type="hidden" name="lang" value="<?= htmlspecialchars($selectedLang) ?>">
+            <?php endif; ?>
+        </div>
 
-        <button type="submit" class="btn secondary">Szukaj</button>
+        <button type="submit" class="btn secondary search-btn">Szukaj</button>
     </form>
+
+    
 
 
     <?php if (empty($folders)): ?>

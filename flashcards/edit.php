@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <main class="edit-container">
     <h1>Edytuj zestaw: <?= htmlspecialchars($folder['name']) ?></h1>
 
-    <form method="post">
+    <form method="post" class="form-box">
         <?php foreach ($cards as $card): ?>
             <div class="edit-row">
                 <input type="text" name="cards[<?= $card['id'] ?>][front]"
@@ -58,9 +58,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                        value="<?= htmlspecialchars($card['word_back']) ?>">
             </div>
         <?php endforeach; ?>
-
+        
+        <label>
         <button class="btn primary">Zapisz zmiany</button>
+        </label>
+
+        <label>
         <a href="list.php" class="btn secondary">Wróć</a>
+        </label>
+        
     </form>
 </main>
 

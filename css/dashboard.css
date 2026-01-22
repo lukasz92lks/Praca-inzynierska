@@ -27,7 +27,7 @@
 
 .dashboard-actions-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
     gap: 24px;
     margin-bottom: 60px;
 }
@@ -64,7 +64,7 @@
 }
 
 .action-card.primary {
-    background: linear-gradient(135deg, #007bff, #0056b3);
+    background: linear-gradient(135deg, #4f46e5, #3b82f6);
     color: #fff;
     border: none;
 }
@@ -118,11 +118,13 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    transition: all 0.2s ease;
+    cursor: pointer;
 }
 
 .folder-card:hover {
-    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-    transform: translateY(-3px);
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.12);
 }
 
 .folder-card h3 {
@@ -180,7 +182,7 @@
 }
 
 .lang-btn.active {
-    background-color: #007bff;
+    background: linear-gradient(135deg, #4f46e5, #3b82f6);
     color: #fff;
     border-color: #007bff;
 }

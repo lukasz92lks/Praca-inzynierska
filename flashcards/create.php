@@ -21,7 +21,7 @@ require_once __DIR__ . '/../includes/auth_check.php';
 
     <label>
         Nazwa zestawu:
-        <input type="text" name="folder_name" required>
+        <input type="text" name="folder_name" placeholder="Np. Podróże – angielski" required>
     </label>
 
     <label>
@@ -34,10 +34,14 @@ require_once __DIR__ . '/../includes/auth_check.php';
         </select>
     </label>
 
-    <label>
-        Obraz ze słówkami:
-        <input type="file" name="image" accept="image/*" required>
+    <div class="file-upload">
+    <label for="image" class="file-label">
+        📷 Wybierz obraz
     </label>
+    <span class="file-name" id="fileName">Nie wybrano pliku</span>
+
+    <input type="file" id="image" name="image" accept="image/*" hidden required>
+    </div>
 
     <label>
         <button type="submit" class="btn primary">

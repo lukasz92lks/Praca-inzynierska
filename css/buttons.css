@@ -38,13 +38,13 @@
 }
 
 .btn.primary {
-    background: #007bff;
+    background: linear-gradient(135deg, #4f46e5, #3b82f6);
     color: #fff;
     text-align: center;
 }
 
 .btn.primary:hover {
-    background: #0056b3;
+    transform: translateY(-1px);
 }
 
 .btn.secondary {
@@ -91,11 +91,6 @@
     color: #fff;
 }
 
-.generate-buttons {
-    display: flex;
-    gap: 10px;
-    margin-top: 12px;
-}
 .cta-buttons {
     margin-top: 50px;
 }
@@ -104,6 +99,35 @@
     margin-top: 50px;
     text-align: center;
     width: 100%;
+}
+
+.file-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.file-label {
+    display: inline-block;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #4f46e5, #3b82f6);
+    color: #fff;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    width: fit-content;
+    transition: 0.2s;
+}
+
+.file-label:hover {
+    transform: translateY(-1px);
+    opacity: 0.95;
+}
+
+.file-name {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 35px;
 }
 
 

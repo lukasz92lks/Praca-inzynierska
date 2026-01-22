@@ -15,6 +15,9 @@ require_once __DIR__ . '/../includes/auth_check.php';
 <?php include __DIR__ . '/../includes/header.php'; ?>
 
 <main class="generate-container">
+    
+    <form method="post" action="/../api/generate_quote.php" class="form-box">
+
     <h1>Generator zestawu fiszek</h1>
     <p>
         Automatycznie wygeneruj zestaw fiszek na wybrany temat
@@ -27,8 +30,6 @@ require_once __DIR__ . '/../includes/auth_check.php';
         </div>
         <?php unset($_SESSION['flash_error']); ?>
     <?php endif; ?>
-
-    <form method="post" action="/../api/generate_quote.php" class="form-box">
 
         <label>
             Nazwa zestawu
@@ -50,7 +51,7 @@ require_once __DIR__ . '/../includes/auth_check.php';
         </label>
 
         <label>
-            Tematyka
+            Tematyka (Jedno słowo)
             <input
                 type="text"
                 name="topic"
@@ -69,15 +70,15 @@ require_once __DIR__ . '/../includes/auth_check.php';
             </select>
         </label>
 
-        <div class="generate-buttons">
+        <label style="margin-top: 35px;">
             <button type="submit" class="btn primary">
-                Wygeneruj zestaw
+                Utwórz fiszki
             </button>
+        </label>
 
-            <a href="../dashboard.php" class="btn secondary">
-                Wróć
-            </a>
-        </div>
+        <label>
+            <a href="../dashboard.php" class="btn secondary">Wróć</a>
+        </label>
 
     </form>
 </main>
