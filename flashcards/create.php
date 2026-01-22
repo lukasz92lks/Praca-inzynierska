@@ -15,35 +15,40 @@ require_once __DIR__ . '/../includes/auth_check.php';
 <main class="container">
     
 
-    <form action="../api/upload.php" method="post" enctype="multipart/form-data" class="form-box">
+<form action="../api/upload.php" method="post" enctype="multipart/form-data" class="form-box">
+
     <h1 style="text-align: center;">Utwórz nowy zestaw fiszek</h1>
-        <label>
-            Nazwa zestawu:
-            <input type="text" name="folder_name" required>
-        </label>
 
-        <label>
-            Język:
-            <select name="language" required>
-                <option value="eng">Angielski</option>
-                <option value="deu">Niemiecki</option>
-                <option value="spa">Hiszpański</option>
-                <option value="fra">Francuski</option>
-            </select>
-        </label>
+    <label>
+        Nazwa zestawu:
+        <input type="text" name="folder_name" required>
+    </label>
 
-        <label>
-            Obraz ze słówkami:
-            <input type="file" name="image" accept="image/*" required>
-        </label>
+    <label>
+        Język:
+        <select name="language" required>
+            <option value="eng">Angielski</option>
+            <option value="deu">Niemiecki</option>
+            <option value="spa">Hiszpański</option>
+            <option value="fra">Francuski</option>
+        </select>
+    </label>
 
-        <label>
+    <label>
+        Obraz ze słówkami:
+        <input type="file" name="image" accept="image/*" required>
+    </label>
+
+    <label>
         <button type="submit" class="btn primary">
             Utwórz fiszki
         </button>
+    </label>
+
+    <label>
         <a href="../dashboard.php" class="btn secondary">Wróć</a>
-        </label>
-    </form>
+    </label>
+</form>
     
 </main>
     
