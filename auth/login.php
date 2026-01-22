@@ -1,5 +1,7 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once __DIR__ . '/../config/database.php';
 
@@ -29,4 +31,6 @@ if ($user && password_verify($password, $user['password_hash'])) {
     exit;
 }
 
-die('Błędny e-mail lub hasło.');
+$_SESSION['flash_error'] = 'Błędny e-mail lub hasło.';
+header('Location: ../index.php?action=login');
+exit;

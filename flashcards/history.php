@@ -67,7 +67,9 @@ $sessions = $stmt->fetchAll();
     <?php endif; ?>
 
 </main>
-
+<div class="back-button">
+    <a href="../dashboard.php" class="btn secondary">Wróć</a>
+</div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
 
 </body>

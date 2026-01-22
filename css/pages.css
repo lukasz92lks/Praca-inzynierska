@@ -79,10 +79,38 @@
     color: #1e7e34;
     border: 1px solid #b7e4c7;
 }
+
+.alertLogin {
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    width: 300px;
+}
+
+.alertLogin-error {
+    background-color: #ffe0e0;
+    border: 1px solid #ff5c5c;
+    color: #b30000;
+}
+
+.alertLogin-success {
+    background-color: #e0ffe7;
+    border: 1px solid #2ecc71;
+    color: #146c43;
+}
+
 .generate-container {
     max-width: 600px;
     margin: 60px auto;
     padding: 20px;
+}
+.generate-container p {
+    text-align: center;
+}
+.generate-container h1 {
+    text-align: center;
+    margin-bottom: 20px;
 }
 
 

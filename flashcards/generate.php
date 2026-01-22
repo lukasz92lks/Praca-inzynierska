@@ -16,8 +16,7 @@ require_once __DIR__ . '/../includes/auth_check.php';
 
 <main class="generate-container">
     <h1>Generator zestawu fiszek</h1>
-
-    <p class="generate-description">
+    <p>
         Automatycznie wygeneruj zestaw fiszek na wybrany temat
         przy użyciu sztucznej inteligencji.
     </p>
@@ -75,7 +74,7 @@ require_once __DIR__ . '/../includes/auth_check.php';
                 Wygeneruj zestaw
             </button>
 
-            <a href="dashboard.php" class="btn secondary">
+            <a href="../dashboard.php" class="btn secondary">
                 Wróć
             </a>
         </div>

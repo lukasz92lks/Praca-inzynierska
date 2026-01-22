@@ -173,14 +173,14 @@ $folders = $stmt->fetchAll();
                 Opanowane:
                 <strong><?= $known ?> / <?= $total ?></strong>
             </span>
-
+        </div>
             <span>
             Postęp:
             <div class="progress-bar">
             <div class="progress-fill" style="width: <?= $progress ?>%"></div>
             </div>
             </span>
-        </div>
+        
         
         <div class="study-buttons">
             <a href="study.php?folder=<?= $folder['id'] ?>"
@@ -216,7 +216,9 @@ $folders = $stmt->fetchAll();
     <?php endif; ?>
 
 </main>
-
+    <div class="back-button">
+    <a href="../dashboard.php" class="btn secondary">Wróć</a>
+    </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
 </body>
 </html>

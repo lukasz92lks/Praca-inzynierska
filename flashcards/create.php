@@ -13,10 +13,10 @@ require_once __DIR__ . '/../includes/auth_check.php';
 <?php include __DIR__ . '/../includes/header.php'; ?>
 
 <main class="container">
-    <h1>Stwórz nowy zestaw fiszek</h1>
+    
 
-    <form action="../api/upload.php" method="post" enctype="multipart/form-data" class="form">
-
+    <form action="../api/upload.php" method="post" enctype="multipart/form-data" class="form-box">
+    <h1 style="text-align: center;">Utwórz nowy zestaw fiszek</h1>
         <label>
             Nazwa zestawu:
             <input type="text" name="folder_name" required>
@@ -37,13 +37,16 @@ require_once __DIR__ . '/../includes/auth_check.php';
             <input type="file" name="image" accept="image/*" required>
         </label>
 
+        <label>
         <button type="submit" class="btn primary">
             Utwórz fiszki
         </button>
-
+        <a href="../dashboard.php" class="btn secondary">Wróć</a>
+        </label>
     </form>
+    
 </main>
-
+    
 <?php include __DIR__ . '/../includes/footer.php'; ?>
 
 </body>

@@ -55,12 +55,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SESSION['study_cards'])) {
     $cardId = (int)$currentCard['id'];
     $level  = (int)$currentCard['level'];
 
-    if ($answer === 'known') {
-        $newLevel = min($level + 1, 3);
-        $_SESSION['session_known']++;
-    } else {
+   if ($answer === 'known') {
+    $newLevel = min($level + 1, 3);
+    $_SESSION['session_known']++;
+    } elseif ($answer === 'unknown') {
         $newLevel = 0;
+    } else {
+        return;
     }
+
 
     $stmt = $pdo->prepare("
         UPDATE flashcards
@@ -82,7 +85,6 @@ $finished = (
 
 if ($finished) {
 
-    // 1️⃣ LICZENIE STATYSTYK
      $total = $_SESSION['session_total'] ?? 0;
     $known = $_SESSION['session_known'] ?? 0;
 
@@ -173,15 +175,29 @@ $currentCard = !$finished && !empty($_SESSION['study_cards'])
 
     <?php else: ?>
 
+        <?php
+        $done = ($_SESSION['session_total'] - count($_SESSION['study_cards']) + 1);
+        $total = $_SESSION['session_total'];
+        ?>
 
-        <div class="single-flashcard" onclick="this.classList.toggle('flipped')">
-            <div class="card-front">
-                <?= htmlspecialchars($currentCard['word_front']) ?>
-            </div>
-            <div class="card-back">
-                <?= htmlspecialchars($currentCard['word_back']) ?>
+        <div class="study-progress">
+            <span><?= $done ?> / <?= $total ?></span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: <?= ($done / $total) * 100 ?>%"></div>
             </div>
         </div>
+
+        <div class="flashcard-wrapper" onclick="this.classList.toggle('flipped')">
+            <div class="single-flashcard">
+                <div class="card-front">
+                    <?= htmlspecialchars($currentCard['word_front']) ?>
+                </div>
+                <div class="card-back">
+                    <?= htmlspecialchars($currentCard['word_back']) ?>
+                </div>
+            </div>
+        </div>
+
 
         <form method="post" class="study-actions">
             <button name="answer" value="known" class="btn success">Znałem</button>
