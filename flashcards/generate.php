@@ -16,7 +16,7 @@ require_once __DIR__ . '/../includes/auth_check.php';
 
 <main class="generate-container">
     
-    <form method="post" action="/../api/generate_quote.php" class="form-box">
+    <form method="post" action="../api/generate_quote.php" class="form-box">
 
     <h1>Generator zestawu fiszek</h1>
     <p>

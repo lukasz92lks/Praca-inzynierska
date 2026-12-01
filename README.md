@@ -40,7 +40,7 @@ database.sql  schemat bazy danych
 
 ## Uruchomienie lokalnie
 
-1. Zainstaluj [XAMPP](https://www.apachefriends.org/) (PHP 8+, MySQL) i [Tesseract OCR](https://github.com/UB-Mannheim/tesseract/wiki) z pakietami języków `eng`, `deu`, `fra`, `spa`.
+1. Zainstaluj [XAMPP](https://www.apachefriends.org/) (PHP 8+, MySQL) i [Tesseract OCR](https://github.com/UB-Mannheim/tesseract/wiki) z pakietami języków `pol`, `eng`, `deu`, `fra`, `spa`.
 2. Sklonuj repozytorium do `htdocs`:
    ```
    git clone https://github.com/lukasz92lks/Praca-inzynierska.git

@@ -96,7 +96,7 @@ $folders = $stmt->fetchAll();
            class="lang-btn <?= $selectedLang === $code ? 'active' : '' ?>">
 
             <img
-                src="/assets/icons/<?= $code ?>.svg"
+                src="../assets/icons/<?= $code ?>.svg"
                 alt="<?= $name ?>"
                 class="flag"
             >
@@ -141,13 +141,13 @@ $folders = $stmt->fetchAll();
         
         <h3><?= htmlspecialchars($folder['name']) ?></h3>
          <a href="edit.php?folder=<?= $folder['id'] ?>" class="settingsButton" title="Edytuj zestaw">
-            <img src="/assets/icons/settings.svg" alt="Edytuj" width="20" height="20">
+            <img src="../assets/icons/settings.svg" alt="Edytuj" width="20" height="20">
         </a>
 
         <div class="folder-meta">
             <span class="folder-lang">
             <img
-                src="/assets/icons/<?= htmlspecialchars($folder['language']) ?>.svg"
+                src="../assets/icons/<?= htmlspecialchars($folder['language']) ?>.svg"
                 alt="<?= htmlspecialchars($folder['language']) ?>"
                 class="flag small"
             >
