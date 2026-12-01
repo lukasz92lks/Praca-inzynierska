@@ -1,20 +1,18 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../config/database.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../index.php');
-    exit;
+    redirect('/index.php');
 }
 
-$email = trim($_POST['email'] ?? '');
+verifyCsrf();
+
+$email = postString('email');
 $password = $_POST['password'] ?? '';
 
-if ($email === '' || $password === '') {
-    die('Nieprawidłowe dane logowania.');
+if ($email === '' || !is_string($password) || $password === '') {
+    redirectWithError('/index.php?action=login', 'Podaj e-mail i hasło.');
 }
 
 $stmt = $pdo->prepare(
@@ -22,15 +20,12 @@ $stmt = $pdo->prepare(
 );
 $stmt->execute(['email' => $email]);
 
-$user = $stmt->fetch(PDO::FETCH_ASSOC);
+$user = $stmt->fetch();
 
 if ($user && password_verify($password, $user['password_hash'])) {
-    $_SESSION['user_id'] = $user['id'];
+    loginUser((int)$user['id']);
     $_SESSION['flash_message'] = 'Zalogowano pomyślnie.';
-    header('Location: ../dashboard.php');
-    exit;
+    redirect('/dashboard.php');
 }
 
-$_SESSION['flash_error'] = 'Błędny e-mail lub hasło.';
-header('Location: ../index.php?action=login');
-exit;
+redirectWithError('/index.php?action=login', 'Błędny e-mail lub hasło.');

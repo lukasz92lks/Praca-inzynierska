@@ -1,7 +1,16 @@
 <?php
 
-require_once __DIR__ . '/../config/openai.php';
+// plik z kluczem nie jest w repozytorium, więc po sklonowaniu może go brakować
+if (is_file(__DIR__ . '/../config/openai.php')) {
+    require_once __DIR__ . '/../config/openai.php';
+}
 
+function isOpenAIConfigured(): bool
+{
+    return defined('OPENAI_API_KEY')
+        && defined('OPENAI_MODEL')
+        && !in_array(OPENAI_API_KEY, ['', 'your-api-key-here'], true);
+}
 
 function generatePairsFromAI(
     string $sourceLang,
@@ -31,15 +40,16 @@ airport | lotnisko
 plane | samolot
 PROMPT;
 
-$response = callOpenAI($prompt);
+    $response = callOpenAI($prompt);
 
-$pairs = parseAIPairs($response);
+    // model może zwrócić więcej par, niż było w poleceniu
+    $pairs = array_slice(parseAIPairs($response), 0, $amount);
 
-if (count($pairs) < 3) {
-    throw new Exception('AI zwróciło zbyt mało par słówek.');
-}
+    if (count($pairs) < 3) {
+        throw new Exception('AI zwróciło zbyt mało par słówek.');
+    }
 
-return $pairs;
+    return $pairs;
 }
 
 function callOpenAI(string $prompt): string
@@ -47,7 +57,7 @@ function callOpenAI(string $prompt): string
     $apiKey = OPENAI_API_KEY;
 
     $payload = [
-        'model' => 'gpt-4o-mini',
+        'model' => OPENAI_MODEL,
         'messages' => [
             [
                 'role' => 'system',
@@ -65,6 +75,8 @@ function callOpenAI(string $prompt): string
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 60,
         CURLOPT_HTTPHEADER => [
             'Content-Type: application/json',
             'Authorization: Bearer ' . $apiKey,

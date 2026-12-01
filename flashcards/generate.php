@@ -1,5 +1,4 @@
 <?php
-session_start();
 require_once __DIR__ . '/../includes/auth_check.php';
 ?>
 
@@ -17,6 +16,7 @@ require_once __DIR__ . '/../includes/auth_check.php';
 <main class="generate-container">
     
     <form method="post" action="../api/generate_quote.php" class="form-box">
+    <?= csrfField() ?>
 
     <h1>Generator zestawu fiszek</h1>
     <p>
@@ -24,18 +24,14 @@ require_once __DIR__ . '/../includes/auth_check.php';
         przy użyciu sztucznej inteligencji.
     </p>
 
-    <?php if (!empty($_SESSION['flash_error'])): ?>
-        <div class="flash-message error">
-            <?= htmlspecialchars($_SESSION['flash_error']) ?>
-        </div>
-        <?php unset($_SESSION['flash_error']); ?>
-    <?php endif; ?>
+    <?php renderFlash(); ?>
 
         <label>
             Nazwa zestawu
             <input
                 type="text"
                 name="folder_name"
+                maxlength="255"
                 placeholder="Np. Podróże – angielski"
             >
         </label>
@@ -55,6 +51,7 @@ require_once __DIR__ . '/../includes/auth_check.php';
             <input
                 type="text"
                 name="topic"
+                maxlength="100"
                 placeholder="Np. podróże, jedzenie, sport"
                 required
             >

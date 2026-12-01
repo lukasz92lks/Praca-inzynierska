@@ -1,5 +1,4 @@
 <?php
-session_start();
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/database.php';
 
@@ -7,6 +6,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: list.php');
     exit;
 }
+
+verifyCsrf();
 
 $folderId = (int)($_POST['folder_id'] ?? 0);
 $userId   = $_SESSION['user_id'];

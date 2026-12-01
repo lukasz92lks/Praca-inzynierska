@@ -79,6 +79,7 @@ $folders = $stmt->fetchAll();
 <main class="flashcards-container">
 
     <h1>Twoje zestawy fiszek</h1>
+    <?php renderFlash(); ?>
 <?php if (isset($_GET['deleted'])): ?>
     <div class="alert success" id="close-alert">
         Zestaw fiszek został usunięty ✔
@@ -209,6 +210,7 @@ $folders = $stmt->fetchAll();
             action="delete_folder.php"
             class="delete-form"
             onsubmit="return confirm('Czy na pewno chcesz usunąć ten zestaw?')">
+            <?= csrfField() ?>
             <input type="hidden" name="folder_id" value="<?= $folder['id'] ?>">
             <button type="submit" class="btn danger">
                 Usuń zestaw

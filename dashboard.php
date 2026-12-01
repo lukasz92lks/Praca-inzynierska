@@ -47,6 +47,8 @@ if ($selectedLang) {
 
 <main class="dashboard">
 
+    <?php renderFlash(); ?>
+
     <section class="dashboard-hero">
         <h1>Panel użytkownika</h1>
         <p>

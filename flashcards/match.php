@@ -2,10 +2,8 @@
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/database.php';
 
-$folderId = $_GET['folder'] ?? null;
-if (!$folderId) {
-    die('Brak zestawu');
-}
+$folderId = (int)($_GET['folder'] ?? 0);
+requireUserFolder($pdo, $folderId);
 
 $stmt = $pdo->prepare("
     SELECT id, word_front, word_back

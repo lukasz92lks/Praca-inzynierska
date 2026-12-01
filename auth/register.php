@@ -1,21 +1,30 @@
 <?php
-session_start();
-
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../config/database.php';
 
+const REGISTER_PAGE = '/index.php?action=register';
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../index.php');
-    exit;
+    redirect('/index.php');
 }
 
-$email = trim($_POST['email'] ?? '');
+verifyCsrf();
+
+$email = postString('email');
 $password = $_POST['password'] ?? '';
 
-if ($email === '' || $password === '') {
-    die('Nieprawidłowe dane rejestracji.');
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255) {
+    redirectWithError(REGISTER_PAGE, 'Podaj poprawny adres e-mail.');
 }
 
-$passwordHash = password_hash($password, PASSWORD_DEFAULT);
+if (!is_string($password) || mb_strlen($password) < 8) {
+    redirectWithError(REGISTER_PAGE, 'Hasło musi mieć co najmniej 8 znaków.');
+}
+
+// bcrypt uwzględnia tylko pierwsze 72 bajty hasła
+if (strlen($password) > 72) {
+    redirectWithError(REGISTER_PAGE, 'Hasło jest za długie (maksymalnie 72 bajty).');
+}
 
 try {
     $stmt = $pdo->prepare(
@@ -24,18 +33,17 @@ try {
 
     $stmt->execute([
         'email' => $email,
-        'password' => $passwordHash
+        'password' => password_hash($password, PASSWORD_DEFAULT)
     ]);
-
-    $_SESSION['user_id'] = $pdo->lastInsertId();
-    header('Location: ../dashboard.php');
-    exit;
-
 } catch (PDOException $e) {
-
     if ($e->getCode() == 23000) {
-        die('Konto z tym adresem e-mail już istnieje.');
+        redirectWithError(REGISTER_PAGE, 'Konto z tym adresem e-mail już istnieje.');
     }
 
-    die('Błąd rejestracji.');
+    error_log('Rejestracja: ' . $e->getMessage());
+    redirectWithError(REGISTER_PAGE, 'Nie udało się utworzyć konta. Spróbuj ponownie.');
 }
+
+loginUser((int)$pdo->lastInsertId());
+$_SESSION['flash_message'] = 'Konto zostało utworzone.';
+redirect('/dashboard.php');

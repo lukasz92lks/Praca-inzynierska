@@ -4,78 +4,153 @@ require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/tesseract.php';
 require_once __DIR__ . '/../config/database.php';
 
-/* -------------------------
-   DANE UŻYTKOWNIKA I FORMULARZA
-------------------------- */
+const CREATE_PAGE      = '/flashcards/create.php';
+const MAX_IMAGE_SIZE   = 10 * 1024 * 1024; // 10 MB
+const MAX_IMAGE_PIXELS = 40_000_000;       // 40 Mpx
 
-$userId       = $_SESSION['user_id'];
-$folderName   = $_POST['folder_name'] ?? 'Nowy zestaw';
-$selectedLang = $_POST['language'] ?? 'eng';
+const IMAGE_EXTENSIONS = [
+    'image/jpeg' => 'jpg',
+    'image/png'  => 'png',
+    'image/webp' => 'webp',
+];
 
-/* -------------------------
-   MAPOWANIE JĘZYKÓW OCR
-------------------------- */
-
-$languageMap = [
+const OCR_LANGUAGES = [
     'eng' => 'pol+eng',
     'deu' => 'pol+deu',
     'spa' => 'pol+spa',
     'fra' => 'pol+fra',
 ];
 
-$lang = $languageMap[$selectedLang] ?? 'pol+eng';
-
 /* -------------------------
-   KONFIGURACJA PLIKÓW
+   FUNKCJE
 ------------------------- */
 
-$uploadDir = __DIR__ . '/../uploads/';
-$ocrDir    = __DIR__ . '/../ocr/';
+/** Sprawdza przesłany plik i zwraca jego rozszerzenie. Przy błędzie wraca do formularza. */
+function validateImage(?array $file): string
+{
+    $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
 
-$imagePath = $uploadDir . 'input.jpg';
-$textPath  = $ocrDir . 'output';
+    if ($error === UPLOAD_ERR_NO_FILE) {
+        redirectWithError(CREATE_PAGE, 'Wybierz zdjęcie.');
+    }
+
+    if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+        redirectWithError(CREATE_PAGE, 'Zdjęcie jest za duże (maksymalnie 10 MB).');
+    }
+
+    // także przy wysłaniu kilku plików naraz ($error jest wtedy tablicą)
+    if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+        redirectWithError(CREATE_PAGE, 'Nie udało się przesłać zdjęcia. Spróbuj ponownie.');
+    }
+
+    if ($file['size'] > MAX_IMAGE_SIZE) {
+        redirectWithError(CREATE_PAGE, 'Zdjęcie jest za duże (maksymalnie 10 MB).');
+    }
+
+    // typ ustalamy na podstawie zawartości, a nie nazwy pliku
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    $size = @getimagesize($file['tmp_name']);
+
+    if (!isset(IMAGE_EXTENSIONS[$mime]) || !$size) {
+        redirectWithError(CREATE_PAGE, 'Nieobsługiwany plik. Wybierz zdjęcie JPG, PNG lub WebP.');
+    }
+
+    if ($size[0] * $size[1] > MAX_IMAGE_PIXELS) {
+        redirectWithError(CREATE_PAGE, 'Zdjęcie ma za dużą rozdzielczość (maksymalnie 40 Mpx).');
+    }
+
+    return IMAGE_EXTENSIONS[$mime];
+}
+
+/** Rozpoznaje tekst ze zdjęcia. Pliki tymczasowe są zawsze usuwane. */
+function recognizeText(string $tmpFile, string $extension, string $lang): string
+{
+    $uploadDir = __DIR__ . '/../uploads/';
+    $ocrDir    = __DIR__ . '/../ocr/';
+
+    foreach ([$uploadDir, $ocrDir] as $dir) {
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+    }
+
+    // losowa nazwa, żeby równoczesne żądania nie nadpisywały sobie plików
+    $name      = bin2hex(random_bytes(16));
+    $imagePath = $uploadDir . $name . '.' . $extension;
+    $textPath  = $ocrDir . $name;
+
+    try {
+        if (!move_uploaded_file($tmpFile, $imagePath)) {
+            throw new RuntimeException('Nie udało się zapisać zdjęcia.');
+        }
+
+        $command = TESSERACT_PATH . ' '
+                 . escapeshellarg($imagePath) . ' '
+                 . escapeshellarg($textPath)
+                 . ' -l ' . escapeshellarg($lang)
+                 . ' --psm 1';
+
+        exec($command, $out, $code);
+
+        if ($code !== 0 || !file_exists($textPath . '.txt')) {
+            throw new RuntimeException('Tesseract zakończył się kodem ' . $code . '.');
+        }
+
+        $text = file_get_contents($textPath . '.txt');
+
+        return trim((string)iconv('UTF-8', 'UTF-8//IGNORE', $text));
+    } finally {
+        foreach ([$imagePath, $textPath . '.txt'] as $path) {
+            if (file_exists($path)) {
+                unlink($path);
+            }
+        }
+    }
+}
 
 /* -------------------------
    WALIDACJA
 ------------------------- */
 
-if (!isset($_FILES['image'])) {
-    die('Nie przesłano pliku.');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirect(CREATE_PAGE);
 }
 
-if (!is_dir($uploadDir)) {
-    mkdir($uploadDir, 0777, true);
+// po przekroczeniu post_max_size PHP odrzuca cały formularz, także token CSRF
+if (empty($_POST) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    redirectWithError(CREATE_PAGE, 'Zdjęcie jest za duże (maksymalnie 10 MB).');
 }
 
-if (!is_dir($ocrDir)) {
-    mkdir($ocrDir, 0777, true);
+verifyCsrf();
+
+$userId       = $_SESSION['user_id'];
+$folderName   = postString('folder_name');
+$selectedLang = postString('language');
+
+if ($folderName === '' || mb_strlen($folderName) > 255) {
+    redirectWithError(CREATE_PAGE, 'Podaj nazwę zestawu (maksymalnie 255 znaków).');
 }
 
-/* -------------------------
-   ZAPIS OBRAZU
-------------------------- */
+if (!isset(OCR_LANGUAGES[$selectedLang])) {
+    redirectWithError(CREATE_PAGE, 'Wybierz język z listy.');
+}
 
-move_uploaded_file($_FILES['image']['tmp_name'], $imagePath);
+$extension = validateImage($_FILES['image'] ?? null);
 
 /* -------------------------
    OCR
 ------------------------- */
 
-$command = TESSERACT_PATH . ' '
-         . escapeshellarg($imagePath) . ' '
-         . escapeshellarg($textPath)
-         . ' -l ' . escapeshellarg($lang)
-         . ' --psm 1';
-
-exec($command, $out, $code);
-
-if ($code !== 0 || !file_exists($textPath . '.txt')) {
-    die('Błąd OCR.');
+try {
+    $text = recognizeText(
+        $_FILES['image']['tmp_name'],
+        $extension,
+        OCR_LANGUAGES[$selectedLang]
+    );
+} catch (RuntimeException $e) {
+    error_log('OCR: ' . $e->getMessage());
+    redirectWithError(CREATE_PAGE, 'Nie udało się odczytać tekstu ze zdjęcia.');
 }
-
-$text = file_get_contents($textPath . '.txt');
-$text = iconv('UTF-8', 'UTF-8//IGNORE', $text);
-$text = trim($text);
 
 /* -------------------------
    NORMALIZACJA TEKSTU
@@ -131,15 +206,23 @@ foreach ($mergedLines as $line) {
             $left  = trim($left);
             $right = trim($right);
 
-            if ($left && $right) {
+            if ($left !== '' && $right !== '') {
                 $pairs[] = [
-                    'lang1' => $left,
-                    'lang2' => $right
+                    // limit kolumn word_front i word_back
+                    'lang1' => mb_substr($left, 0, 255),
+                    'lang2' => mb_substr($right, 0, 255)
                 ];
             }
             break;
         }
     }
+}
+
+if (!$pairs) {
+    redirectWithError(
+        CREATE_PAGE,
+        'Nie znaleziono par słówek. Użyj wyraźnego zdjęcia z parami w formacie: słowo - tłumaczenie.'
+    );
 }
 
 /* -------------------------
@@ -179,7 +262,8 @@ try {
 
 } catch (Exception $e) {
     $pdo->rollBack();
-    die('Błąd zapisu fiszek: ' . $e->getMessage());
+    error_log('Zapis fiszek z OCR: ' . $e->getMessage());
+    redirectWithError(CREATE_PAGE, 'Nie udało się zapisać fiszek. Spróbuj ponownie.');
 }
 
 /* -------------------------
@@ -187,5 +271,4 @@ try {
 ------------------------- */
 
 $_SESSION['flash_message'] = 'Pomyślnie utworzono zestaw fiszek.';
-header('Location: ../dashboard.php');
-exit;
+redirect('/dashboard.php');
