@@ -2,9 +2,7 @@
 
 require_once __DIR__ . '/../config/openai.php';
 
-/**
- * Generuje pary słówek z OpenAI
- */
+
 function generatePairsFromAI(
     string $sourceLang,
     string $targetLang,
@@ -44,9 +42,6 @@ if (count($pairs) < 3) {
 return $pairs;
 }
 
-/**
- * Wysyła prompt do OpenAI
- */
 function callOpenAI(string $prompt): string
 {
     $apiKey = OPENAI_API_KEY;
@@ -88,7 +83,6 @@ function callOpenAI(string $prompt): string
 
     $data = json_decode($response, true);
 
-    // 🔴 LOGUJEMY BŁĘDY API
     if ($httpCode !== 200) {
         $msg = $data['error']['message'] ?? 'Nieznany błąd API';
         throw new Exception('OpenAI API error: ' . $msg);
