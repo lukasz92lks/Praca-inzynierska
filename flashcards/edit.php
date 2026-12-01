@@ -1,20 +1,9 @@
 <?php
-session_start();
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/database.php';
 
 $folderId = (int)($_GET['folder'] ?? 0);
-if (!$folderId) die('Brak zestawu');
-
-// sprawdź czy zestaw należy do usera
-$stmt = $pdo->prepare("SELECT * FROM folders WHERE id = :id AND user_id = :user");
-$stmt->execute([
-    ':id' => $folderId,
-    ':user' => $_SESSION['user_id']
-]);
-$folder = $stmt->fetch();
-
-if (!$folder) die('Brak dostępu');
+$folder = requireUserFolder($pdo, $folderId);
 
 // pobierz fiszki
 $stmt = $pdo->prepare("SELECT * FROM flashcards WHERE folder_id = :folder");
@@ -23,7 +12,9 @@ $cards = $stmt->fetchAll();
 
 // zapis zmian
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    foreach ($_POST['cards'] as $id => $card) {
+    verifyCsrf();
+
+    foreach ($_POST['cards'] ?? [] as $id => $card) {
         $stmt = $pdo->prepare("
             UPDATE flashcards
             SET word_front = :front, word_back = :back
@@ -41,14 +32,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header("Location: edit.php?folder=$folderId");
     exit;
 }
-?>
 
-<?php include __DIR__ . '/../includes/header.php'; ?>
+$pageTitle = 'Edycja zestawu';
+require __DIR__ . '/../includes/header.php';
+?>
 
 <main class="edit-container">
     <h1>Edytuj zestaw: <?= htmlspecialchars($folder['name']) ?></h1>
 
+    <?php renderFlash(); ?>
+
     <form method="post" class="form-box">
+        <?= csrfField() ?>
         <?php foreach ($cards as $card): ?>
             <div class="edit-row">
                 <input type="text" name="cards[<?= $card['id'] ?>][front]"
@@ -70,4 +65,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 </main>
 
-<?php include __DIR__ . '/../includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

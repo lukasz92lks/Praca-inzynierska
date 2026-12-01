@@ -96,10 +96,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
-document.getElementById('image').addEventListener('change', function() {
-    const fileName = this.files.length ? this.files[0].name : 'Nie wybrano pliku';
-    document.getElementById('fileName').textContent = fileName;
-});
+const imageInput = document.getElementById('image');
+
+if (imageInput) {
+    imageInput.addEventListener('change', function() {
+        const fileName = this.files.length ? this.files[0].name : 'Nie wybrano pliku';
+        document.getElementById('fileName').textContent = fileName;
+    });
+}
 
 
 

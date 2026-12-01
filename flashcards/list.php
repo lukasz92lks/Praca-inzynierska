@@ -62,23 +62,14 @@ $stmt->execute($params);
 
 $folders = $stmt->fetchAll();
 
-
+$pageTitle = 'Twoje zestawy fiszek';
+require __DIR__ . '/../includes/header.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Twoje zestawy fiszek</title>
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
-
-<?php include __DIR__ . '/../includes/header.php'; ?>
 
 <main class="flashcards-container">
 
     <h1>Twoje zestawy fiszek</h1>
+    <?php renderFlash(); ?>
 <?php if (isset($_GET['deleted'])): ?>
     <div class="alert success" id="close-alert">
         Zestaw fiszek został usunięty ✔
@@ -96,7 +87,7 @@ $folders = $stmt->fetchAll();
            class="lang-btn <?= $selectedLang === $code ? 'active' : '' ?>">
 
             <img
-                src="/assets/icons/<?= $code ?>.svg"
+                src="../assets/icons/<?= $code ?>.svg"
                 alt="<?= $name ?>"
                 class="flag"
             >
@@ -141,13 +132,13 @@ $folders = $stmt->fetchAll();
         
         <h3><?= htmlspecialchars($folder['name']) ?></h3>
          <a href="edit.php?folder=<?= $folder['id'] ?>" class="settingsButton" title="Edytuj zestaw">
-            <img src="/assets/icons/settings.svg" alt="Edytuj" width="20" height="20">
+            <img src="../assets/icons/settings.svg" alt="Edytuj" width="20" height="20">
         </a>
 
         <div class="folder-meta">
             <span class="folder-lang">
             <img
-                src="/assets/icons/<?= htmlspecialchars($folder['language']) ?>.svg"
+                src="../assets/icons/<?= htmlspecialchars($folder['language']) ?>.svg"
                 alt="<?= htmlspecialchars($folder['language']) ?>"
                 class="flag small"
             >
@@ -209,6 +200,7 @@ $folders = $stmt->fetchAll();
             action="delete_folder.php"
             class="delete-form"
             onsubmit="return confirm('Czy na pewno chcesz usunąć ten zestaw?')">
+            <?= csrfField() ?>
             <input type="hidden" name="folder_id" value="<?= $folder['id'] ?>">
             <button type="submit" class="btn danger">
                 Usuń zestaw
@@ -224,6 +216,4 @@ $folders = $stmt->fetchAll();
     <div class="back-button">
     <a href="../dashboard.php" class="btn secondary">Wróć</a>
     </div>
-<?php include __DIR__ . '/../includes/footer.php'; ?>
-</body>
-</html>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

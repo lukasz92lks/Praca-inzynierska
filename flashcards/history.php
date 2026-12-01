@@ -21,17 +21,10 @@ $stmt->execute([
 ]);
 
 $sessions = $stmt->fetchAll();
-?>
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Historia nauki</title>
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
 
-<?php include __DIR__ . '/../includes/header.php'; ?>
+$pageTitle = 'Historia nauki';
+require __DIR__ . '/../includes/header.php';
+?>
 
 <main class="flashcards-container">
 
@@ -54,11 +47,11 @@ $sessions = $stmt->fetchAll();
             <tbody>
                 <?php foreach ($sessions as $s): ?>
                 <tr>
-                    <td><?= date('d.m.Y H:i', strtotime($s['created_at'])) ?></td>
-                    <td><?= htmlspecialchars($s['folder_name']) ?></td>
-                    <td><?= $s['mode'] === 'weak' ? 'Nieopanowane' : 'Wszystkie' ?></td>
-                    <td><strong><?= $s['percentage'] ?>%</strong></td>
-                    <td><?= $s['known_cards'] ?> / <?= $s['total_cards'] ?></td>
+                    <td data-label="Data"><?= date('d.m.Y H:i', strtotime($s['created_at'])) ?></td>
+                    <td data-label="Zestaw"><?= htmlspecialchars($s['folder_name']) ?></td>
+                    <td data-label="Tryb"><?= $s['mode'] === 'weak' ? 'Nieopanowane' : 'Wszystkie' ?></td>
+                    <td data-label="Wynik"><strong><?= $s['percentage'] ?>%</strong></td>
+                    <td data-label="Poprawne"><?= $s['known_cards'] ?> / <?= $s['total_cards'] ?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -70,7 +63,4 @@ $sessions = $stmt->fetchAll();
 <div class="back-button">
     <a href="../dashboard.php" class="btn secondary">Wróć</a>
 </div>
-<?php include __DIR__ . '/../includes/footer.php'; ?>
-
-</body>
-</html>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

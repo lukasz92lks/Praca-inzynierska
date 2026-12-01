@@ -1,22 +1,25 @@
 <?php
-session_start();
 require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../config/database.php';
 
 
-$folderId = $_GET['folder'] ?? $_SESSION['study_folder'] ?? null;
-$mode = $_GET['mode'] ?? 'all';
+$folderId = (int)($_GET['folder'] ?? $_SESSION['study_folder'] ?? 0);
+$mode = $_GET['mode'] ?? (isset($_GET['folder']) ? 'all' : ($_SESSION['study_mode'] ?? 'all'));
+$mode = $mode === 'weak' ? 'weak' : 'all';
 $noCards = false;
 $noCardsMessage = null;
 
-if (!$folderId) die('Brak zestawu');
+requireUserFolder($pdo, $folderId);
 
-if (
-    !isset($_SESSION['study_cards']) ||
-    !isset($_SESSION['study_folder']) ||
-    $_SESSION['study_folder'] != $folderId
-) {
+// nowa sesja nauki: pierwsze wejście albo zmiana zestawu lub trybu
+$isNewSession =
+    empty($_SESSION['study_cards']) ||
+    ($_SESSION['study_folder'] ?? null) !== $folderId ||
+    ($_SESSION['study_mode'] ?? null) !== $mode;
+
+if ($isNewSession) {
     $_SESSION['study_folder'] = $folderId;
+    $_SESSION['study_mode'] = $mode;
 
     $sql = "
         SELECT id, word_front, word_back, level
@@ -40,40 +43,53 @@ if (
         $noCardsMessage = $mode === 'weak'
             ? 'Wszystkie fiszki w tym zestawie są już opanowane 🎉'
             : 'Brak fiszek do nauki.';
+
+        unset(
+            $_SESSION['study_cards'],
+            $_SESSION['study_folder'],
+            $_SESSION['study_mode'],
+            $_SESSION['session_total'],
+            $_SESSION['session_known']
+        );
     } else {
         $_SESSION['session_total'] = count($_SESSION['study_cards']);
         $_SESSION['session_known'] = 0;
     }
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SESSION['study_cards'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verifyCsrf();
 
-    $answer = $_POST['answer'] ?? null;
-    if (!$answer) return;
+    $answer = postString('answer');
+    $cardId = (int)postString('card_id');
 
-    $currentCard = array_shift($_SESSION['study_cards']);
-    $cardId = (int)$currentCard['id'];
-    $level  = (int)$currentCard['level'];
+    // Odpowiedź musi dotyczyć bieżącej fiszki. Dzięki temu odświeżenie strony
+    // (ponowne wysłanie formularza) nie ocenia kolejnej fiszki.
+    if (
+        !$isNewSession &&
+        in_array($answer, ['known', 'unknown'], true) &&
+        (int)$_SESSION['study_cards'][0]['id'] === $cardId
+    ) {
+        $answeredCard = array_shift($_SESSION['study_cards']);
 
-   if ($answer === 'known') {
-    $newLevel = min($level + 1, 3);
-    $_SESSION['session_known']++;
-    } elseif ($answer === 'unknown') {
-        $newLevel = 0;
-    } else {
-        return;
+        if ($answer === 'known') {
+            $newLevel = min((int)$answeredCard['level'] + 1, 3);
+            $_SESSION['session_known']++;
+        } else {
+            $newLevel = 0;
+        }
+
+        $stmt = $pdo->prepare("
+            UPDATE flashcards
+            SET level = :level
+            WHERE id = :id AND folder_id = :folder
+        ");
+        $stmt->execute([
+            ':level'  => $newLevel,
+            ':id'     => $cardId,
+            ':folder' => $folderId
+        ]);
     }
-
-
-    $stmt = $pdo->prepare("
-        UPDATE flashcards
-        SET level = :level
-        WHERE id = :id
-    ");
-    $stmt->execute([
-        ':level' => $newLevel,
-        ':id' => $cardId
-    ]);
 }
 
 
@@ -129,6 +145,7 @@ if ($finished) {
     unset(
         $_SESSION['study_cards'],
         $_SESSION['study_folder'],
+        $_SESSION['study_mode'],
         $_SESSION['session_total'],
         $_SESSION['session_known']
     );
@@ -138,18 +155,10 @@ if ($finished) {
 $currentCard = !$finished && !empty($_SESSION['study_cards'])
     ? $_SESSION['study_cards'][0]
     : null;
+
+$pageTitle = 'Nauka – fiszki';
+require __DIR__ . '/../includes/header.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Nauka – fiszki</title>
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
-
-<?php include __DIR__ . '/../includes/header.php'; ?>
 
 <div class="container-study">
 
@@ -200,6 +209,8 @@ $currentCard = !$finished && !empty($_SESSION['study_cards'])
 
 
         <form method="post" class="study-actions">
+            <?= csrfField() ?>
+            <input type="hidden" name="card_id" value="<?= $currentCard['id'] ?>">
             <button name="answer" value="known" class="btn success">Znałem</button>
             <button name="answer" value="unknown" class="btn danger">Nie znałem</button>
         </form>
@@ -207,6 +218,4 @@ $currentCard = !$finished && !empty($_SESSION['study_cards'])
     <?php endif; ?>
 </div>
 
-<script src="../js/script.js"></script>
-</body>
-</html>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/includes/helpers.php';
 
 if (isset($_SESSION['user_id'])) {
     header('Location: dashboard.php');
@@ -7,18 +7,10 @@ if (isset($_SESSION['user_id'])) {
 }
 
 $action = $_GET['action'] ?? '';
+
+$pageTitle = 'Aplikacja do nauki języków obcych';
+require __DIR__ . '/includes/header.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Aplikacja do nauki języków obcych</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-<?php include 'includes/header.php'; ?>
 
 <main class="landing">
 
@@ -52,7 +44,4 @@ $action = $_GET['action'] ?? '';
 
 </main>
 
-<?php include 'includes/footer.php'; ?>
-
-</body>
-</html>
+<?php require __DIR__ . '/includes/footer.php'; ?>
