@@ -4,13 +4,12 @@ require_once __DIR__ . '/../config/app.php';
 $isLogged = isset($_SESSION['user_id']);
 $homeUrl = BASE_URL . ($isLogged ? '/dashboard.php' : '/index.php');
 ?>
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <title>Flashcards AI</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= htmlspecialchars($pageTitle ?? 'Flashcards AI') ?></title>
     <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
 </head>
 <body>
@@ -30,4 +29,3 @@ $homeUrl = BASE_URL . ($isLogged ? '/dashboard.php' : '/index.php');
         <?php endif; ?>
     </div>
 </header>
-</body>

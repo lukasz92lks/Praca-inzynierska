@@ -32,9 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header("Location: edit.php?folder=$folderId");
     exit;
 }
-?>
 
-<?php include __DIR__ . '/../includes/header.php'; ?>
+$pageTitle = 'Edycja zestawu';
+require __DIR__ . '/../includes/header.php';
+?>
 
 <main class="edit-container">
     <h1>Edytuj zestaw: <?= htmlspecialchars($folder['name']) ?></h1>
@@ -64,4 +65,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 </main>
 
-<?php include __DIR__ . '/../includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

@@ -1,16 +1,9 @@
 <?php
 require_once __DIR__ . '/../includes/auth_check.php';
-?>
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Tworzenie fiszek</title>
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
 
-<?php include __DIR__ . '/../includes/header.php'; ?>
+$pageTitle = 'Tworzenie fiszek';
+require __DIR__ . '/../includes/header.php';
+?>
 
 <main class="container">
     
@@ -59,7 +52,4 @@ require_once __DIR__ . '/../includes/auth_check.php';
     
 </main>
     
-<?php include __DIR__ . '/../includes/footer.php'; ?>
-
-</body>
-</html>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

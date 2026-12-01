@@ -20,18 +20,10 @@ if (count($cards) < 2) {
 
 $right = $cards;
 shuffle($right);
+
+$pageTitle = 'Dopasuj pary';
+require __DIR__ . '/../includes/header.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Dopasuj pary</title>
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
-
-<?php include __DIR__ . '/../includes/header.php'; ?>
 
 <div class="match-container">
     <h1>Dopasuj pary</h1>
@@ -73,6 +65,4 @@ shuffle($right);
     <a href="list.php" class="btn secondary">Wróć do zestawów</a>
 </div>
 
-<?php include __DIR__ . '/../includes/footer.php'; ?>
-</body>
-</html>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

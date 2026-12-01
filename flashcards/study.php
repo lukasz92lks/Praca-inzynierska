@@ -155,18 +155,10 @@ if ($finished) {
 $currentCard = !$finished && !empty($_SESSION['study_cards'])
     ? $_SESSION['study_cards'][0]
     : null;
+
+$pageTitle = 'Nauka – fiszki';
+require __DIR__ . '/../includes/header.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Nauka – fiszki</title>
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
-
-<?php include __DIR__ . '/../includes/header.php'; ?>
 
 <div class="container-study">
 
@@ -226,6 +218,4 @@ $currentCard = !$finished && !empty($_SESSION['study_cards'])
     <?php endif; ?>
 </div>
 
-<script src="../js/script.js"></script>
-</body>
-</html>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/includes/helpers.php';
-require_once __DIR__ . '/includes/header.php';
+
+$pageTitle = 'O stronie';
+require __DIR__ . '/includes/header.php';
 ?>
 
 <main class="about-page">
@@ -65,5 +67,5 @@ require_once __DIR__ . '/includes/header.php';
 </main>
 
 <?php
-require_once __DIR__ . '/includes/footer.php';
+require __DIR__ . '/includes/footer.php';
 ?>

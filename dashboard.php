@@ -32,18 +32,9 @@ if ($selectedLang) {
     $folders = $stmt->fetchAll();
 }
 
+$pageTitle = 'Panel użytkownika';
+require __DIR__ . '/includes/header.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Panel użytkownika</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-<?php include __DIR__ . '/includes/header.php'; ?>
 
 <main class="dashboard">
 
@@ -96,7 +87,4 @@ if ($selectedLang) {
 </main>
 
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
-
-</body>
-</html>
+<?php require __DIR__ . '/includes/footer.php'; ?>

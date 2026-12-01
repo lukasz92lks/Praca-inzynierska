@@ -62,19 +62,9 @@ $stmt->execute($params);
 
 $folders = $stmt->fetchAll();
 
-
+$pageTitle = 'Twoje zestawy fiszek';
+require __DIR__ . '/../includes/header.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Twoje zestawy fiszek</title>
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
-
-<?php include __DIR__ . '/../includes/header.php'; ?>
 
 <main class="flashcards-container">
 
@@ -226,6 +216,4 @@ $folders = $stmt->fetchAll();
     <div class="back-button">
     <a href="../dashboard.php" class="btn secondary">Wróć</a>
     </div>
-<?php include __DIR__ . '/../includes/footer.php'; ?>
-</body>
-</html>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

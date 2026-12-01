@@ -1,21 +1,13 @@
 <?php
 require_once __DIR__ . '/../includes/auth_check.php';
+
+$pageTitle = 'Generator słówek AI';
+require __DIR__ . '/../includes/header.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Generator słówek AI</title>
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
-
-<?php include __DIR__ . '/../includes/header.php'; ?>
 
 <main class="generate-container">
     
-    <form method="post" action="../api/generate_quote.php" class="form-box">
+    <form method="post" action="../api/generate_flashcards.php" class="form-box">
     <?= csrfField() ?>
 
     <h1>Generator zestawu fiszek</h1>
@@ -80,6 +72,4 @@ require_once __DIR__ . '/../includes/auth_check.php';
     </form>
 </main>
 
-<?php include __DIR__ . '/../includes/footer.php'; ?>
-</body>
-</html>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

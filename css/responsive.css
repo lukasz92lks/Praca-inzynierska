@@ -1,0 +1,106 @@
+/* =========================
+   MAŁE EKRANY (TELEFONY)
+========================= */
+
+@media (max-width: 600px) {
+
+    .topbar {
+        padding: 12px 16px;
+    }
+
+    /* panel użytkownika */
+    .dashboard {
+        margin-top: 30px;
+    }
+
+    .dashboard-actions-cards {
+        grid-template-columns: 1fr;
+    }
+
+    /* wyszukiwarka zestawów */
+    .search-box {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .search-box input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* edycja: słowo nad tłumaczeniem */
+    .edit-row {
+        flex-direction: column;
+    }
+
+    .edit-row input {
+        flex: none;
+        width: 100%;
+    }
+
+    /* dopasowywanie par: węższy odstęp, zawijanie długich słów */
+    .match-container {
+        padding: 0 16px;
+    }
+
+    .match-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .match-card {
+        padding: 12px 8px;
+        overflow-wrap: anywhere;
+    }
+
+    /* nauka */
+    .container-study {
+        margin: 20px auto;
+    }
+
+    .single-flashcard .card-front,
+    .single-flashcard .card-back {
+        padding: 20px;
+        font-size: 24px;
+        overflow-wrap: anywhere;
+    }
+
+    /* historia: wiersze tabeli jako karty */
+    .history-table thead {
+        display: none;
+    }
+
+    .history-table,
+    .history-table tbody,
+    .history-table tr {
+        display: block;
+    }
+
+    .history-table tr {
+        margin-bottom: 16px;
+        padding: 8px 14px;
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+    }
+
+    .history-table td {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 8px 0;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .history-table td:last-child {
+        border-bottom: none;
+    }
+
+    .history-table td::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-weight: 600;
+        color: #666;
+    }
+}
