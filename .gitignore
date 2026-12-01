@@ -1,0 +1,8 @@
+uploads/*
+!uploads/.gitkeep
+ocr/*
+!ocr/.gitkeep
+config/openai.php
+.vscode/
+.idea/
+Thumbs.db
